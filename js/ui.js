@@ -443,6 +443,36 @@ export function clearHistory() {
 }
 
 /**
+ * Return the cached history entry for a URL, or null if not found.
+ * @param {string} url
+ * @returns {{owner:string, repo:string, url:string, ts:number, provider:string, model:string, parsed:object}|null}
+ */
+export function getCachedResult(url) {
+  return _getHistory().find(h => h.url === url && h.parsed) ?? null;
+}
+
+/**
+ * Show the cache-hit notice bar with a Re-run button.
+ * @param {{owner:string, repo:string, ts:number, provider:string}} entry
+ */
+export function showCacheNotice(entry) {
+  const el = document.getElementById('cacheNotice');
+  if (!el) return;
+  const time     = _relativeTime(entry.ts);
+  const provider = (entry.provider ?? 'AI').toLowerCase();
+  el.innerHTML =
+    `<span class="cache-notice-text">⚡ Cached result &mdash; <strong>${entry.owner}/${entry.repo}</strong> &middot; ${provider} &middot; ${time}</span>` +
+    `<button class="btn-rerun" onclick="rerunAnalysis()">&#8635; Re-run</button>`;
+  el.style.display = 'flex';
+}
+
+/** Hide the cache-hit notice bar. */
+export function hideCacheNotice() {
+  const el = document.getElementById('cacheNotice');
+  if (el) el.style.display = 'none';
+}
+
+/**
  * Load a past analysis from sidebar history without calling the AI API.
  * Falls back to pre-filling the URL input if the entry has no saved result.
  * @param {string} encodedUrl  URL-encoded repository URL.

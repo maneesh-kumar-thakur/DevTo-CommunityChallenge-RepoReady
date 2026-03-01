@@ -24,6 +24,9 @@ import {
   autoSelectGitProvider,
   copySectionContent,
   loadFromHistory,
+  getCachedResult,
+  showCacheNotice,
+  hideCacheNotice,
 } from './ui.js';
 import { AI_NO_KEY_PROVIDERS } from './config.js';
 
@@ -51,6 +54,7 @@ window.selectGitProvider = (provider, el) => {
    ------------------------------------------------------------ */
 
 window.analyzeRepo           = analyzeRepo;
+window.rerunAnalysis         = () => analyzeRepo(true);
 window.exportMarkdown        = exportMarkdown;
 window.copyShareLink         = copyShareLink;
 window.clearHistory          = clearHistory;
@@ -100,7 +104,7 @@ function newAnalysis() {
    Core: Analyze
    ------------------------------------------------------------ */
 
-async function analyzeRepo() {
+async function analyzeRepo(forceRefresh = false) {
   hideError();
   document.getElementById('results').style.display = 'none';
 
@@ -114,6 +118,18 @@ async function analyzeRepo() {
 
   const parsed = parseRepoUrl(url);
   if (!parsed) return showError('Invalid URL. Supported: github.com, gitlab.com, bitbucket.org');
+
+  // — Cache check: show stored result instantly, let user opt to re-run —
+  if (!forceRefresh) {
+    const cached = getCachedResult(url);
+    if (cached) {
+      renderResults(cached.owner, cached.repo, url, cached.parsed);
+      renderHistory(url);
+      showCacheNotice(cached);
+      return;
+    }
+  }
+  hideCacheNotice();
 
   const btn = document.querySelector('.btn-analyze');
   btn.disabled = true;
