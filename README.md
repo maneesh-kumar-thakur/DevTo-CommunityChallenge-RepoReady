@@ -2,12 +2,12 @@
 
 > **Instant AI-powered onboarding guides for any GitHub, GitLab, or Bitbucket repository.**
 
-[![DEV Weekend Challenge](https://img.shields.io/badge/DEV-Weekend%20Challenge%202026-00ff88?style=flat-square)](https://dev.to/challenges/weekend-2026-02-28)
+[![DEV Weekend Challenge](https://img.shields.io/badge/DEV-Weekend%20Challenge%202026-1a7f37?style=flat-square)](https://dev.to/challenges/weekend-2026-02-28)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue?style=flat-square)](LICENSE)
 [![No dependencies](https://img.shields.io/badge/dependencies-none-green?style=flat-square)]()
-[![Zero backend](https://img.shields.io/badge/backend-none-brightgreen?style=flat-square)]()
-[![Privacy first](https://img.shields.io/badge/privacy-API%20keys%20never%20stored-00ff88?style=flat-square)]()
-[![Works with Claude · OpenAI · Gemini · Mistral · xAI](https://img.shields.io/badge/AI-Claude%20%7C%20OpenAI%20%7C%20Gemini%20%7C%20Mistral%20%7C%20xAI-purple?style=flat-square)]()
+[![Zero backend](https://img.shields.io/badge/backend-none-green?style=flat-square)]()
+[![Privacy first](https://img.shields.io/badge/privacy-API%20keys%20never%20stored-1a7f37?style=flat-square)]()
+[![Works with 7 AI providers](https://img.shields.io/badge/AI-Claude%20%7C%20OpenAI%20%7C%20Gemini%20%7C%20Mistral%20%7C%20xAI%20%7C%20Groq%20%7C%20Ollama-purple?style=flat-square)]()
 [![Git platforms](https://img.shields.io/badge/Git-GitHub%20%7C%20GitLab%20%7C%20Bitbucket-orange?style=flat-square)]()
 [![Client side only](https://img.shields.io/badge/runs%20in-browser%20only-blue?style=flat-square)]()
 
@@ -25,7 +25,7 @@ Every developer knows the feeling: you open a new repository, stare at hundreds 
 - 🚀 **How to get started** — step-by-step setup extracted from the repo itself
 - 🏁 **Where to start contributing** — suggested entry points and first files to read
 
-No installation. No backend. No data stored. Just open the HTML file and go.
+No installation. No backend. No signup. API keys never stored. Just open the HTML file and go.
 
 ---
 
@@ -33,17 +33,17 @@ No installation. No backend. No data stored. Just open the HTML file and go.
 
 | # | Feature | Details |
 |---|---|---|
-| 1 | **Multi-provider AI** | Claude (Anthropic), OpenAI GPT, Google Gemini, Mistral AI, xAI Grok — your choice |
+| 1 | **Multi-provider AI** | Claude (Anthropic), OpenAI GPT, Google Gemini, Mistral AI, xAI Grok, Groq (free), Ollama (local) — 7 providers, your choice |
 | 2 | **Model selector** | Pick the exact model per provider (fast vs. capable) |
 | 3 | **Multi-platform Git support** | GitHub, GitLab, and Bitbucket — all supported |
 | 4 | **Auto-detect platform from URL** | Paste the repo URL — the correct Git provider tab switches automatically |
 | 5 | **Git token input** | Optional PAT for private repos & higher rate limits (GitHub: 60 → 5,000 req/hr) |
 | 6 | **Package manifest detection** | Auto-fetches package.json, pyproject.toml, Cargo.toml, go.mod, pom.xml |
-| 7 | **5-section onboarding guide** | Summary, Stack, Folder Structure, Setup Steps, Where to Contribute |
+| 7 | **Rich onboarding guide** | Quick Snapshot (complexity, prerequisites, estimated onboarding time, gotchas, demo URL) + 5 sections: Summary, Stack, Folder Structure, Setup Steps, Where to Contribute |
 | 8 | **Export as Markdown** | Download a clean `.md` onboarding file — `owner-repo-onboarding.md` |
 | 9 | **Shareable links** | Copy a URL pre-filled with the repo — share with teammates |
 | 10 | **Auto-load from shared link** | Opening a shared link auto-fills the repo URL and detects the platform |
-| 11 | **Recent repos history** | Last 6 analyzed repos saved locally as one-click chips |
+| 11 | **Recent repos history** | Last 20 analyzed repos saved locally as one-click chips (results cached — no repeat API call needed) |
 | 12 | **Zero backend / privacy first** | 100% client-side — no server, no data collection, no signup, API keys never stored |
 | 13 | **Loading states + error handling** | Per-step loading text, clear error messages for rate limits / 404s |
 
@@ -110,6 +110,29 @@ Get your key: https://console.mistral.ai
 | `grok-2-1212` | Previous generation |
 
 Get your key: https://console.x.ai
+
+### Groq 🆓 (free tier)
+| Model | Notes |
+|---|---|
+| `llama-3.3-70b-versatile` | Recommended — best quality on Groq |
+| `llama-3.1-8b-instant` | Fastest — great for quick analysis |
+| `mixtral-8x7b-32768` | Large context window |
+| `gemma2-9b-it` | Google's Gemma 2 via Groq |
+
+Free tier available — no credit card required.
+Get your key: https://console.groq.com
+
+### Ollama 🏠 (local, no API key)
+| Model | Notes |
+|---|---|
+| `llama3.2` | Recommended — good balance of speed and quality |
+| `llama3.1` | Larger, more capable |
+| `mistral` | Fast Mistral 7B locally |
+| `codellama` | Code-focused model |
+| `phi4` | Lightweight Microsoft model |
+
+Runs entirely on your machine — no API key, no cost, no data leaves your device.
+Requires [Ollama](https://ollama.com) installed and running (`ollama serve`).
 
 ---
 
@@ -262,15 +285,23 @@ Privacy and security are first-class pillars of RepoReady — not an afterthough
 
 ### What IS stored locally (localStorage)
 
-Only the `repoready_history` key is written to `localStorage`. It contains:
+Only the `repoready_history` key is written to `localStorage`. Each entry contains:
 
 ```json
 [
-  { "owner": "facebook", "repo": "react", "url": "https://github.com/facebook/react", "ts": 1234567890 }
+  {
+    "owner": "facebook",
+    "repo": "react",
+    "url": "https://github.com/facebook/react",
+    "provider": "groq",
+    "model": "llama-3.3-70b-versatile",
+    "parsed": { "...full analysis result..." },
+    "ts": 1234567890
+  }
 ]
 ```
 
-No API keys. No tokens. No analysis results. Just the repo URL and timestamp for the recent-repos chip feature. You can wipe it at any time with the **✕ Clear** button.
+The full analysis result (`parsed`) is intentionally cached so that re-opening a recent repo does not trigger a new API call. **No API keys. No Git tokens.** Those are never written to `localStorage` under any circumstances. You can wipe the entire history at any time with the **✕ Clear** button.
 
 ### Git tokens follow the same rules
 
@@ -295,20 +326,26 @@ Because there is no server, there is no surface area for a data breach. Every co
 ```
 repoready/
 ├── index.html          # Entry point — HTML shell + layout
+├── package.json        # Declares ESM + npm test script (Node ≥ 18)
 ├── css/
 │   └── styles.css      # Design tokens, layout, animations
 ├── js/
 │   ├── app.js          # Main entry — wires git.js, ai.js, ui.js
-│   ├── ai.js           # Claude, OpenAI, Gemini, Mistral, xAI adapters
+│   ├── ai.js           # Claude, OpenAI, Gemini, Mistral, xAI, Groq, Ollama adapters
 │   ├── git.js          # GitHub, GitLab, Bitbucket data fetchers
 │   ├── ui.js           # DOM rendering, export, history, shareable links
 │   └── config.js       # Centralised constants (models, limits, hints)
+├── tests/
+│   ├── git.test.js     # Unit tests — parseRepoUrl (17 cases)
+│   ├── ai.test.js      # Unit tests — parseAIResponse + buildPrompt (16 cases)
+│   └── history.test.js # Unit tests — saveToHistory, getCachedResult, clearHistory (12 cases)
 ├── confidential/       # ⚠️ gitignored — store your API keys here locally
 ├── README.md           # This file
 └── LICENSE             # MIT License
 ```
 
 Zero npm dependencies, no build step. ES modules loaded natively in the browser.
+Unit tests use Node's built-in `node:test` runner — run with `npm test`.
 
 ---
 
