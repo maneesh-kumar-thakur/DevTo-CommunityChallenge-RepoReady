@@ -315,6 +315,10 @@ Because there is no server, there is no surface area for a data breach. Every co
 > **TL;DR** — RepoReady is a static HTML/CSS/JS file. It has no server, no database, no telemetry, and no ability to retain anything about you or your keys.
 
 ---
+
+## API Rate Limits
+
+| Platform | Unauthenticated | With token |
 |---|---|---|
 | GitHub | 60 req/hr | 5,000 req/hr |
 | GitLab | 500 req/hr | 2,000 req/hr |
