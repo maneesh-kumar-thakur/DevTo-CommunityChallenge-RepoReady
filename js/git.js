@@ -24,13 +24,13 @@ export function parseRepoUrl(url) {
   let match;
 
   // GitHub: github.com/owner/repo
-  match = url.match(/github\.com\/([^/]+)\/([^/?\s#]+)/);
+  match = /github\.com\/([^/]+)\/([^/?\s#]+)/.exec(url);
   if (match) {
     return { platform: 'github', owner: match[1], repo: match[2].replace(/\.git$/, '') };
   }
 
   // GitLab: gitlab.com/owner(/subgroup)/repo
-  match = url.match(/gitlab\.com\/((?:[^/]+\/)+?)([^/?\s#]+)\/?$/);
+  match = /gitlab\.com\/((?:[^/]+\/)+?)([^/?\s#]+)\/?$/.exec(url);
   if (match) {
     return {
       platform: 'gitlab',

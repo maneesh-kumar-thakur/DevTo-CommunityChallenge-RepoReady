@@ -83,29 +83,29 @@
 [data-theme="light"] .tag.accent {
   background:   rgba(0, 107, 60, 0.08);
   border-color: rgba(0, 107, 60, 0.25);
-  color: #005c33;
+  color: var(--color-text);
 }
 [data-theme="light"] .step-num {
   background:   rgba(0, 107, 60, 0.08);
   border-color: rgba(0, 107, 60, 0.2);
-  color: #005c33;
+  color: var(--color-text);
 }
 [data-theme="light"] .detected-platform {
   background:   rgba(0, 107, 60, 0.08);
   border-color: rgba(0, 107, 60, 0.2);
-  color: #005c33;
+  color: var(--color-text);
 }
 [data-theme="light"] .sidebar-item.active {
   background:   rgba(0, 107, 60, 0.07);
   border-color: rgba(0, 107, 60, 0.25);
 }
 [data-theme="light"] .sidebar-item.active .sidebar-item-repo {
-  color: #005c33;
+  color: var(--color-text);
 }
 [data-theme="light"] .btn-new-analysis {
   background:   rgba(0, 107, 60, 0.07);
   border-color: rgba(0, 107, 60, 0.2);
-  color: #005c33;
+  color: var(--color-text);
 }
 [data-theme="light"] .btn-new-analysis:hover {
   background:   rgba(0, 107, 60, 0.14);
@@ -132,7 +132,7 @@
 [data-theme="light"] .btn-share {
   background:   rgba(109, 40, 217, 0.06);
   border-color: rgba(109, 40, 217, 0.25);
-  color: #4c1d95;
+  color: var(--color-text);
 }
 [data-theme="light"] .btn-share:hover {
   background:   rgba(109, 40, 217, 0.12);
@@ -141,14 +141,14 @@
 }
 [data-theme="light"] .btn-share.success {
   background:   rgba(109, 40, 217, 0.14);
-  color: #4c1d95;
+  color: var(--color-text);
 }
 [data-theme="light"] .btn-copy-section:hover {
   border-color: var(--color-border);
   color: #1a1a2e;
 }
 [data-theme="light"] .btn-copy-section.success {
-  color: #005c33;
+  color: var(--color-text);
   border-color: rgba(0, 107, 60, 0.3);
 }
 
@@ -157,7 +157,7 @@
 [data-theme="light"] .provider-tab.active {
   background:   rgba(0, 107, 60, 0.08);
   border-color: var(--color-accent);
-  color: #005c33;
+  color: var(--color-text);
 }
 [data-theme="light"] .provider-tab:hover {
   color: #1a1a2e;
@@ -175,7 +175,7 @@
 [data-theme="light"] .provider-tab.bitbucket.active {
   background: rgba(0, 60, 180, 0.08);
   border-color: #0040b0;
-  color: #1e3a8a;
+  color: var(--color-text);
 }
 [data-theme="light"] .provider-tab.mistral.active {
   color: #9a4200;
@@ -194,7 +194,7 @@
 [data-theme="light"] .free-badge {
   background:   rgba(0, 107, 60, 0.08);
   border-color: rgba(0, 107, 60, 0.2);
-  color: #005c33;
+  color: var(--color-text);
 }
 
 /* ── Error banner in light ───────────────────────────────── */
@@ -637,7 +637,7 @@ h1 .green {
 }
 
 .provider-tab.bitbucket.active {
-  background: rgba(0, 82, 204, 0.1);
+  background: var(--color-surface-2);
   border-color: var(--color-bitbucket);
   color: #6c9eff;
 }
@@ -836,7 +836,7 @@ select option {
   padding: 10px 20px;
   border-radius: var(--radius-md);
   border: 1px solid rgba(124, 58, 237, 0.3);
-  background: rgba(124, 58, 237, 0.06);
+  background: #180d2e;
   color: #a78bfa;
   cursor: pointer;
   transition: all var(--transition-fast);
@@ -855,7 +855,7 @@ select option {
 .btn-share:active,
 .btn-share.success {
   transform: translateY(0);
-  background: rgba(124, 58, 237, 0.15);
+  background: #25113f;
   border-color: #a78bfa;
 }
 
@@ -1055,13 +1055,13 @@ select option {
 [data-theme="light"] .btn-use-cached {
   background: rgba(0, 107, 60, 0.07);
   border-color: rgba(0, 107, 60, 0.25);
-  color: #006b3c;
+  color: var(--color-text);
 }
 [data-theme="light"] .btn-use-cached:hover {
   background: rgba(0, 107, 60, 0.14);
 }
 [data-theme="light"] .btn-rerun {
-  color: #92400e;
+  color: var(--color-text);
   background: rgba(245, 158, 11, 0.08);
   border-color: rgba(180, 100, 0, 0.3);
 }
@@ -1072,7 +1072,7 @@ select option {
 [data-theme="light"] .cache-badge {
   background: rgba(245, 158, 11, 0.08);
   border-color: rgba(180, 100, 0, 0.2);
-  color: #92400e;
+  color: var(--color-text);
 }
 
 /* ------------------------------------------------------------
@@ -1177,19 +1177,19 @@ select option {
   border: 1px solid;
 }
 .complexity-badge.beginner {
-  background: rgba(34, 197, 94, 0.12);
-  color: #4ade80;
-  border-color: rgba(34, 197, 94, 0.3);
+  background: #15803d;
+  color: #ffffff;
+  border-color: #15803d;
 }
 .complexity-badge.intermediate {
-  background: rgba(245, 158, 11, 0.12);
-  color: #fbbf24;
-  border-color: rgba(245, 158, 11, 0.3);
+  background: #b45309;
+  color: #ffffff;
+  border-color: #b45309;
 }
 .complexity-badge.advanced {
-  background: rgba(239, 68, 68, 0.12);
-  color: #f87171;
-  border-color: rgba(239, 68, 68, 0.3);
+  background: #b91c1c;
+  color: #ffffff;
+  border-color: #b91c1c;
 }
 
 /* Generic small pill */
@@ -1248,9 +1248,9 @@ select option {
   padding: 3px 9px;
   border-radius: var(--radius-pill);
   font-size: 0.73rem;
-  background: rgba(124, 58, 237, 0.12);
-  border: 1px solid rgba(124, 58, 237, 0.25);
-  color: #a78bfa;
+  background: #1e1030;
+  border: 1px solid rgba(124, 58, 237, 0.4);
+  color: #c4b5fd;
   font-family: var(--font-mono);
 }
 
@@ -1287,24 +1287,24 @@ select option {
 
 /* Light theme overrides */
 [data-theme="light"] .complexity-badge.beginner {
-  color: #16a34a;
+  color: var(--color-text);
   background: rgba(22, 163, 74, 0.1);
   border-color: rgba(22, 163, 74, 0.3);
 }
 [data-theme="light"] .complexity-badge.intermediate {
-  color: #d97706;
+  color: var(--color-text);
   background: rgba(217, 119, 6, 0.1);
   border-color: rgba(217, 119, 6, 0.35);
 }
 [data-theme="light"] .complexity-badge.advanced {
-  color: #dc2626;
+  color: var(--color-text);
   background: rgba(220, 38, 38, 0.1);
   border-color: rgba(220, 38, 38, 0.3);
 }
 [data-theme="light"] .prereq-tag {
   background: rgba(109, 40, 217, 0.08);
   border-color: rgba(109, 40, 217, 0.2);
-  color: #6d28d9;
+  color: var(--color-text);
 }
 [data-theme="light"] .demo-pill {
   color: var(--color-accent);
@@ -1417,7 +1417,7 @@ select option {
 }
 
 .tag.purple {
-  background: rgba(124, 58, 237, 0.08);
+  background: var(--color-surface-2);
   border-color: rgba(124, 58, 237, 0.3);
   color: #a78bfa;
 }
@@ -1505,11 +1505,15 @@ footer a {
   font-family: var(--font-mono);
   font-size: 9px;
   font-weight: 700;
-  cursor: default;
+  cursor: pointer;
   position: relative;
   vertical-align: middle;
   margin-left: 6px;
   flex-shrink: 0;
+  padding: 0;
+  appearance: none;
+  -webkit-appearance: none;
+  line-height: 1;
   transition: border-color var(--transition-fast), color var(--transition-fast);
 }
 
