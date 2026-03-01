@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -33,7 +33,29 @@
 </head>
 <body>
 
-<div class="container">
+<!-- Mobile sidebar toggle & overlay -->
+<button class="sidebar-toggle" id="sidebarToggle" onclick="toggleSidebar()" aria-label="Toggle history">☰</button>
+<div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+<div class="app-layout">
+
+  <!-- ── Sidebar ─────────────────────────────────────────── -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <div class="sidebar-logo"><span>●</span>&nbsp;RepoReady</div>
+      <button class="btn-theme-toggle" id="themeToggle" onclick="toggleTheme()"
+              title="Toggle theme" aria-label="Toggle light/dark theme">🌙</button>
+    </div>
+    <button class="btn-new-analysis" onclick="newAnalysis()">＋ New Analysis</button>
+    <p class="sidebar-section-label">Recent Analyses</p>
+    <div class="sidebar-history" id="sidebarHistory">
+      <p class="sidebar-empty">Analyze a repo to see it here.</p>
+    </div>
+  </aside>
+
+  <!-- ── Main Area ─────────────────────────────────────────── -->
+  <main class="main-area">
+  <div class="container">
 
   <!-- ── Header ───────────────────────────────────────────── -->
   <header>
@@ -101,11 +123,6 @@
       <button class="btn-analyze" onclick="analyzeRepo()">Analyze →</button>
     </div>
 
-    <!-- Recent repos (populated by localStorage) -->
-    <div id="recentRepos" style="display:none;" aria-label="Recently analyzed repositories">
-      <p class="recent-label">Recent</p>
-      <div class="recent-chips" id="recentChips"></div>
-    </div>
   </div>
 
   <!-- ── Git Provider Token ───────────────────────────────── -->
@@ -237,6 +254,8 @@
   </footer>
 
 </div><!-- /.container -->
+  </main><!-- /.main-area -->
+</div><!-- /.app-layout -->
 
 <!-- JS modules -->
 <script type="module" src="js/app.js"></script>

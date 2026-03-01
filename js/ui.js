@@ -369,7 +369,7 @@ function _showToast(message, duration = 3000) {
    ------------------------------------------------------------ */
 
 const HISTORY_KEY = 'repoready_history';
-const HISTORY_MAX = 6;
+const HISTORY_MAX = 20;
 
 /**
  * Persist an analyzed repo to localStorage and refresh the recent chips.
@@ -377,16 +377,16 @@ const HISTORY_MAX = 6;
  * @param {string} repo
  * @param {string} url
  */
-export function saveToHistory(owner, repo, url) {
+export function saveToHistory(owner, repo, url, provider, model, parsed) {
   let history = _getHistory();
   // Remove existing entry for same URL (move-to-front)
   history = history.filter(h => h.url !== url);
-  history.unshift({ owner, repo, url, ts: Date.now() });
+  history.unshift({ owner, repo, url, ts: Date.now(), provider, model, parsed });
   history = history.slice(0, HISTORY_MAX);
   try {
     localStorage.setItem(HISTORY_KEY, JSON.stringify(history));
   } catch { /* storage unavailable or full */ }
-  renderHistory();
+  renderHistory(url);
 }
 
 /**
@@ -402,33 +402,84 @@ function _getHistory() {
 }
 
 /**
- * Render recent repo chips in the UI.
+ * Render history entries as sidebar items.
  * Called on page load and after every analysis.
+ * @param {string} [activeUrl]  URL of the currently displayed result.
  */
-export function renderHistory() {
+export function renderHistory(activeUrl = null) {
   const history   = _getHistory();
-  const container = document.getElementById('recentRepos');
-  const chipsEl   = document.getElementById('recentChips');
-  if (!container || !chipsEl) return;
+  const container = document.getElementById('sidebarHistory');
+  if (!container) return;
 
   if (history.length === 0) {
-    container.style.display = 'none';
+    container.innerHTML = '<p class="sidebar-empty">Analyze a repo to see it here.</p>';
     return;
   }
 
-  chipsEl.innerHTML =
-    history.map(h =>
-      `<button class="recent-chip"
-         onclick="loadFromHistory('${encodeURIComponent(h.url)}')"
-         title="${h.url}">${h.owner}/${h.repo}</button>`
-    ).join('') +
-    `<button class="recent-chip chip-clear" onclick="clearHistory()">✕ Clear</button>`;
+  const items = history.map(h => {
+    const isActive = h.url === (activeUrl ?? lastResult?.url);
+    const time     = _relativeTime(h.ts);
+    const provider = (h.provider ?? 'ai').toLowerCase();
+    return `
+      <div class="sidebar-item ${isActive ? 'active' : ''}"
+           onclick="loadFromHistory('${encodeURIComponent(h.url)}')"
+           title="${h.url}">
+        <div class="sidebar-item-repo">${h.owner}/${h.repo}</div>
+        <div class="sidebar-item-meta">
+          <span class="sidebar-item-provider">${provider}</span>
+          <span>${time}</span>
+        </div>
+      </div>`;
+  }).join('');
 
-  container.style.display = 'block';
+  container.innerHTML = items +
+    `<button class="sidebar-clear" onclick="clearHistory()">✕ Clear all</button>`;
 }
 
-/** Wipe history from localStorage and collapse the section. */
+/** Wipe history from localStorage and reset the sidebar panel. */
 export function clearHistory() {
   try { localStorage.removeItem(HISTORY_KEY); } catch { /* */ }
   renderHistory();
+}
+
+/**
+ * Load a past analysis from sidebar history without calling the AI API.
+ * Falls back to pre-filling the URL input if the entry has no saved result.
+ * @param {string} encodedUrl  URL-encoded repository URL.
+ */
+export function loadFromHistory(encodedUrl) {
+  const url     = decodeURIComponent(encodedUrl);
+  const history = _getHistory();
+  const entry   = history.find(h => h.url === url);
+
+  if (entry && entry.parsed) {
+    renderResults(entry.owner, entry.repo, url, entry.parsed);
+    renderHistory(url);
+  }
+
+  // Always sync the URL input and platform badge
+  document.getElementById('repoUrl').value = url;
+  autoSelectGitProvider(url);
+
+  // Close mobile sidebar after selection
+  const sidebar = document.getElementById('sidebar');
+  if (sidebar && sidebar.classList.contains('open')) {
+    const overlay = document.getElementById('sidebarOverlay');
+    sidebar.classList.remove('open');
+    if (overlay) overlay.classList.remove('open');
+    document.body.style.overflow = '';
+  }
+
+  document.querySelector('.main-area')?.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+/** Private: human-readable relative time label. */
+function _relativeTime(ts) {
+  const diff = Date.now() - ts;
+  const mins = Math.floor(diff / 60_000);
+  if (mins < 1)  return 'just now';
+  if (mins < 60) return `${mins}m ago`;
+  const hrs = Math.floor(mins / 60);
+  if (hrs < 24)  return `${hrs}h ago`;
+  return `${Math.floor(hrs / 24)}d ago`;
 }

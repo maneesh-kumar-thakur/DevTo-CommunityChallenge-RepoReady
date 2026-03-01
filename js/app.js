@@ -23,6 +23,7 @@ import {
   clearHistory,
   autoSelectGitProvider,
   copySectionContent,
+  loadFromHistory,
 } from './ui.js';
 import { AI_NO_KEY_PROVIDERS } from './config.js';
 
@@ -55,13 +56,45 @@ window.copyShareLink         = copyShareLink;
 window.clearHistory          = clearHistory;
 window.autoSelectGitProvider = autoSelectGitProvider;
 window.copySectionContent    = copySectionContent;
+window.loadFromHistory       = loadFromHistory;
+window.toggleTheme           = toggleTheme;
+window.toggleSidebar         = toggleSidebar;
+window.newAnalysis           = newAnalysis;
 
-/** Pre-fill the URL input from a history chip and scroll to the Analyze button. */
-window.loadFromHistory = (encodedUrl) => {
-  const url = decodeURIComponent(encodedUrl);
-  document.getElementById('repoUrl').value = url;
-  document.querySelector('.btn-analyze').scrollIntoView({ behavior: 'smooth', block: 'center' });
-};
+/* ------------------------------------------------------------
+   Theme, Sidebar & Navigation helpers
+   ------------------------------------------------------------ */
+
+function toggleTheme() {
+  const html = document.documentElement;
+  const next = html.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+  html.setAttribute('data-theme', next);
+  localStorage.setItem('rr_theme', next);
+  const btn = document.getElementById('themeToggle');
+  if (btn) btn.textContent = next === 'light' ? '☀️' : '🌙';
+}
+
+function toggleSidebar() {
+  const sidebar = document.getElementById('sidebar');
+  const overlay = document.getElementById('sidebarOverlay');
+  const isOpen  = sidebar.classList.toggle('open');
+  overlay.classList.toggle('open', isOpen);
+  document.body.style.overflow = isOpen ? 'hidden' : '';
+}
+
+function newAnalysis() {
+  document.getElementById('repoUrl').value                    = '';
+  document.getElementById('results').style.display            = 'none';
+  document.getElementById('detectedPlatform').style.display   = 'none';
+  hideError();
+  // Re-render sidebar to clear active state
+  renderHistory();
+  // Close mobile sidebar if open
+  const sidebar = document.getElementById('sidebar');
+  if (sidebar && sidebar.classList.contains('open')) toggleSidebar();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  document.querySelector('.main-area')?.scrollTo({ top: 0, behavior: 'smooth' });
+}
 
 /* ------------------------------------------------------------
    Core: Analyze
@@ -98,7 +131,7 @@ async function analyzeRepo() {
 
     hideLoading();
     renderResults(parsed.owner, parsed.repo, url, result);
-    saveToHistory(parsed.owner, parsed.repo, url);
+    saveToHistory(parsed.owner, parsed.repo, url, currentAIProvider, model, result);
 
   } catch (err) {
     hideLoading();
@@ -113,6 +146,12 @@ async function analyzeRepo() {
    ------------------------------------------------------------ */
 
 document.addEventListener('DOMContentLoaded', () => {
+  // Restore saved theme preference (prevent FOUC)
+  const savedTheme = localStorage.getItem('rr_theme') || 'dark';
+  document.documentElement.setAttribute('data-theme', savedTheme);
+  const themeBtn = document.getElementById('themeToggle');
+  if (themeBtn) themeBtn.textContent = savedTheme === 'light' ? '☀️' : '🌙';
+
   // Enter key triggers analysis
   document.getElementById('repoUrl').addEventListener('keydown', e => {
     if (e.key === 'Enter') analyzeRepo();
@@ -121,6 +160,6 @@ document.addEventListener('DOMContentLoaded', () => {
   // Pre-fill from ?repo= query param if present
   applySharedLinkIfPresent();
 
-  // Render any persisted recent repos
+  // Populate sidebar with persisted history
   renderHistory();
 });
