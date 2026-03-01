@@ -5,7 +5,11 @@
 [![DEV Weekend Challenge](https://img.shields.io/badge/DEV-Weekend%20Challenge%202026-00ff88?style=flat-square)](https://dev.to/challenges/weekend-2026-02-28)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue?style=flat-square)](LICENSE)
 [![No dependencies](https://img.shields.io/badge/dependencies-none-green?style=flat-square)]()
+[![Zero backend](https://img.shields.io/badge/backend-none-brightgreen?style=flat-square)]()
+[![Privacy first](https://img.shields.io/badge/privacy-API%20keys%20never%20stored-00ff88?style=flat-square)]()
 [![Works with Claude · OpenAI · Gemini · Mistral · xAI](https://img.shields.io/badge/AI-Claude%20%7C%20OpenAI%20%7C%20Gemini%20%7C%20Mistral%20%7C%20xAI-purple?style=flat-square)]()
+[![Git platforms](https://img.shields.io/badge/Git-GitHub%20%7C%20GitLab%20%7C%20Bitbucket-orange?style=flat-square)]()
+[![Client side only](https://img.shields.io/badge/runs%20in-browser%20only-blue?style=flat-square)]()
 
 ---
 
@@ -32,24 +36,27 @@ No installation. No backend. No data stored. Just open the HTML file and go.
 | 1 | **Multi-provider AI** | Claude (Anthropic), OpenAI GPT, Google Gemini, Mistral AI, xAI Grok — your choice |
 | 2 | **Model selector** | Pick the exact model per provider (fast vs. capable) |
 | 3 | **Multi-platform Git support** | GitHub, GitLab, and Bitbucket — all supported |
-| 4 | **Git token input** | Optional PAT for private repos & higher rate limits (GitHub: 60 → 5,000 req/hr) |
-| 5 | **Package manifest detection** | Auto-fetches package.json, pyproject.toml, Cargo.toml, go.mod, pom.xml |
-| 6 | **5-section onboarding guide** | Summary, Stack, Folder Structure, Setup Steps, Where to Contribute |
-| 7 | **Export as Markdown** | Download a clean `.md` onboarding file — `owner-repo-onboarding.md` |
-| 8 | **Shareable links** | Copy a URL pre-filled with the repo — share with teammates |
-| 9 | **Auto-load from shared link** | Opening a shared link auto-fills the repo URL with a visual hint |
-| 10 | **Zero backend / privacy first** | 100% client-side — no server, no data collection, no signup |
-| 11 | **Loading states + error handling** | Per-step loading text, clear error messages for rate limits / 404s |
+| 4 | **Auto-detect platform from URL** | Paste the repo URL — the correct Git provider tab switches automatically |
+| 5 | **Git token input** | Optional PAT for private repos & higher rate limits (GitHub: 60 → 5,000 req/hr) |
+| 6 | **Package manifest detection** | Auto-fetches package.json, pyproject.toml, Cargo.toml, go.mod, pom.xml |
+| 7 | **5-section onboarding guide** | Summary, Stack, Folder Structure, Setup Steps, Where to Contribute |
+| 8 | **Export as Markdown** | Download a clean `.md` onboarding file — `owner-repo-onboarding.md` |
+| 9 | **Shareable links** | Copy a URL pre-filled with the repo — share with teammates |
+| 10 | **Auto-load from shared link** | Opening a shared link auto-fills the repo URL and detects the platform |
+| 11 | **Recent repos history** | Last 6 analyzed repos saved locally as one-click chips |
+| 12 | **Zero backend / privacy first** | 100% client-side — no server, no data collection, no signup, API keys never stored |
+| 13 | **Loading states + error handling** | Per-step loading text, clear error messages for rate limits / 404s |
 
 ---
 
 ## Demo
 
 ```
-1. Open index.html in any browser
+1. Open the app (locally or deployed)
 2. Select your AI provider and paste your API key
-3. (Optional) Add a Git token for private repos or higher rate limits
-4. Enter a repo URL — GitHub, GitLab, or Bitbucket
+3. Paste any repo URL — GitHub, GitLab, or Bitbucket
+   └ The correct Git provider tab switches automatically
+4. (Optional) Add a Git token for private repos or higher rate limits
 5. Click Analyze →
 6. Get your onboarding guide in seconds
 7. Export as Markdown or copy a shareable link
@@ -237,9 +244,45 @@ After analysis, click **⬇ Export as Markdown** to download `owner-repo-onboard
 
 ---
 
-## Rate Limits
+## 🔒 Privacy & Security
 
-| Platform | Unauthenticated | With Token |
+Privacy and security are first-class pillars of RepoReady — not an afterthought.
+
+### Your API keys are never stored or transmitted beyond the AI provider
+
+| What happens to your key | Details |
+|---|---|
+| Entered into a `type="password"` field | Never visible in plain text in the UI |
+| Read into a local JS variable | Only during the single API call |
+| Sent only to your chosen AI provider | Directly from your browser — nowhere else |
+| Never written to `localStorage` | Cleared the moment the function returns |
+| Never included in shareable links | Share URLs contain only the repo URL (`?repo=...`) |
+| Never sent to any backend | There is no backend |
+| Never logged or tracked | No analytics, no telemetry, no error reporting services |
+
+### What IS stored locally (localStorage)
+
+Only the `repoready_history` key is written to `localStorage`. It contains:
+
+```json
+[
+  { "owner": "facebook", "repo": "react", "url": "https://github.com/facebook/react", "ts": 1234567890 }
+]
+```
+
+No API keys. No tokens. No analysis results. Just the repo URL and timestamp for the recent-repos chip feature. You can wipe it at any time with the **✕ Clear** button.
+
+### Git tokens follow the same rules
+
+Your optional Git PAT is handled identically — read at call time, sent to the platform API (GitHub/GitLab/Bitbucket), never stored.
+
+### Zero-backend architecture
+
+Because there is no server, there is no surface area for a data breach. Every computation happens inside your browser tab. When you close the tab, everything is gone.
+
+> **TL;DR** — RepoReady is a static HTML/CSS/JS file. It has no server, no database, no telemetry, and no ability to retain anything about you or your keys.
+
+---
 |---|---|---|
 | GitHub | 60 req/hr | 5,000 req/hr |
 | GitLab | 500 req/hr | 2,000 req/hr |
@@ -256,10 +299,11 @@ repoready/
 │   └── styles.css      # Design tokens, layout, animations
 ├── js/
 │   ├── app.js          # Main entry — wires git.js, ai.js, ui.js
-│   ├── ai.js           # Claude, OpenAI, Gemini API adapters
+│   ├── ai.js           # Claude, OpenAI, Gemini, Mistral, xAI adapters
 │   ├── git.js          # GitHub, GitLab, Bitbucket data fetchers
-│   ├── ui.js           # DOM rendering, export, shareable links
+│   ├── ui.js           # DOM rendering, export, history, shareable links
 │   └── config.js       # Centralised constants (models, limits, hints)
+├── confidential/       # ⚠️ gitignored — store your API keys here locally
 ├── README.md           # This file
 └── LICENSE             # MIT License
 ```
@@ -273,6 +317,8 @@ Zero npm dependencies, no build step. ES modules loaded natively in the browser.
 - File tree capped at 120 files to stay within AI context limits
 - README truncated to 4,000 characters for the same reason
 - Bitbucket doesn't expose star counts publicly — shown as 0
+- Bitbucket file tree is fetched two levels deep (root + one level of subdirectories); deeply nested files may not appear
+- Gemini places the API key in the URL query string (Google's own API design) — it will appear in Google's server logs on their side
 
 ---
 
