@@ -1,0 +1,13 @@
+# ── Sensitive / local config ──────────────────────────────────
+confidential/
+
+# ── OS files ──────────────────────────────────────────────────
+.DS_Store
+Thumbs.db
+
+# ── Editor files ──────────────────────────────────────────────
+.vscode/settings.json
+*.code-workspace
+
+# ── Logs ──────────────────────────────────────────────────────
+*.log

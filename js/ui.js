@@ -1,0 +1,357 @@
+/**
+ * ui.js
+ * DOM rendering, UI state helpers, export as Markdown, and shareable links.
+ */
+
+'use strict';
+
+import { AI_MODELS, AI_KEY_PLACEHOLDERS, GIT_TOKEN_HINTS, GIT_TOKEN_PLACEHOLDERS, GIT_URL_PLACEHOLDERS, PLATFORM_ICONS } from './config.js';
+
+/* ------------------------------------------------------------
+   Module state
+   ------------------------------------------------------------ */
+
+/** @type {{owner: string, repo: string, url: string, parsed: object}|null} */
+let lastResult = null;
+
+/* ------------------------------------------------------------
+   Provider / Tab switching
+   ------------------------------------------------------------ */
+
+/**
+ * Switch the active AI provider tab and update model selector + key placeholder.
+ * @param {string} provider
+ * @param {HTMLElement} el  The clicked tab element
+ */
+export function selectAIProvider(provider, el) {
+  document.querySelectorAll('.ai-provider-tabs .provider-tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+
+  const sel = document.getElementById('modelSelect');
+  sel.innerHTML = (AI_MODELS[provider] || [])
+    .map(m => `<option value="${m.value}">${m.label}</option>`)
+    .join('');
+
+  document.getElementById('apiKey').placeholder = AI_KEY_PLACEHOLDERS[provider] ?? 'API key...';
+}
+
+/**
+ * Switch the active Git provider tab and update token hint + URL placeholder.
+ * @param {string} provider
+ * @param {HTMLElement} el
+ */
+export function selectGitProvider(provider, el) {
+  document.querySelectorAll('#gitProviderTabs .provider-tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+
+  document.getElementById('gitTokenHint').textContent   = GIT_TOKEN_HINTS[provider] ?? '';
+  document.getElementById('gitToken').placeholder        = GIT_TOKEN_PLACEHOLDERS[provider] ?? '';
+  document.getElementById('repoUrl').placeholder         = GIT_URL_PLACEHOLDERS[provider] ?? '';
+}
+
+/* ------------------------------------------------------------
+   Loading & error states
+   ------------------------------------------------------------ */
+
+/**
+ * Show the loading indicator with a status message.
+ * @param {string} message
+ */
+export function showLoading(message) {
+  document.getElementById('loadingText').innerHTML = `${message}<span class="cursor"></span>`;
+  document.getElementById('loading').style.display = 'block';
+}
+
+/** Hide the loading indicator. */
+export function hideLoading() {
+  document.getElementById('loading').style.display = 'none';
+}
+
+/**
+ * Show an error message banner.
+ * @param {string} message
+ */
+export function showError(message) {
+  const el = document.getElementById('error');
+  el.textContent = `⚠ ${message}`;
+  el.style.display = 'block';
+}
+
+/** Hide the error banner. */
+export function hideError() {
+  document.getElementById('error').style.display = 'none';
+}
+
+/* ------------------------------------------------------------
+   Results rendering
+   ------------------------------------------------------------ */
+
+/**
+ * Render the full onboarding guide into the results panel.
+ * @param {string} owner
+ * @param {string} repo
+ * @param {string} url
+ * @param {object} parsed  The structured JSON from the AI
+ */
+export function renderResults(owner, repo, url, parsed) {
+  lastResult = { owner, repo, url, parsed };
+
+  const platform = url.includes('gitlab') ? 'gitlab' : url.includes('bitbucket') ? 'bitbucket' : 'github';
+  document.querySelector('.repo-icon').textContent     = PLATFORM_ICONS[platform] ?? '📦';
+  document.getElementById('resultRepoName').textContent = `${owner}/${repo}`;
+  document.getElementById('resultRepoUrl').textContent  = url;
+
+  _renderSummary(parsed.summary);
+  _renderStack(parsed.stack);
+  _renderStructure(parsed.structure);
+  _renderSetup(parsed.setup);
+  _renderContribute(parsed.contribute);
+
+  document.getElementById('results').style.display = 'block';
+}
+
+/** @param {string} summary */
+function _renderSummary(summary) {
+  document.getElementById('content-summary').innerHTML = `<p>${summary ?? ''}</p>`;
+}
+
+/** @param {string[]} stack */
+function _renderStack(stack = []) {
+  const tags = stack.map((tech, i) => {
+    const cls = ['accent', 'purple', 'amber'][i % 3];
+    return `<span class="tag ${cls}">${tech}</span>`;
+  }).join('');
+  document.getElementById('content-stack').innerHTML = `<div class="tag-row">${tags}</div>`;
+}
+
+/** @param {Array<{path:string, description:string}>} structure */
+function _renderStructure(structure = []) {
+  const items = structure.map(s =>
+    `<li><div><code>${s.path}</code>&nbsp; ${s.description}</div></li>`
+  ).join('');
+  document.getElementById('content-structure').innerHTML = `<ul>${items}</ul>`;
+}
+
+/** @param {string[]} setup */
+function _renderSetup(setup = []) {
+  const steps = setup.map((s, i) => `
+    <div class="step">
+      <div class="step-num">${String(i + 1).padStart(2, '0')}</div>
+      <div class="step-text">${s}</div>
+    </div>`).join('');
+  document.getElementById('content-setup').innerHTML = `<div class="step-list">${steps}</div>`;
+}
+
+/** @param {string[]} contribute */
+function _renderContribute(contribute = []) {
+  const items = contribute.map(c => `<li>${c}</li>`).join('');
+  document.getElementById('content-contribute').innerHTML = `<ul>${items}</ul>`;
+}
+
+/* ------------------------------------------------------------
+   Export as Markdown
+   ------------------------------------------------------------ */
+
+/** Trigger a Markdown file download of the current onboarding guide. */
+export function exportMarkdown() {
+  if (!lastResult) return;
+  const { owner, repo, url, parsed } = lastResult;
+
+  const date = new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+  const lines = [
+    `# ${owner}/${repo} — Onboarding Guide`,
+    `> Generated by [RepoReady](https://github.com/Maneesh-Relanto/repoready) · ${date}`,
+    `> Source: ${url}`,
+    '',
+    '---',
+    '',
+    '## 💡 What This Project Does',
+    '',
+    parsed.summary ?? '',
+    '',
+    '## 🧩 Tech Stack',
+    '',
+    ...(parsed.stack ?? []).map(t => `- \`${t}\``),
+    '',
+    '## 🗂️ Folder Structure',
+    '',
+    ...(parsed.structure ?? []).flatMap(s => [`**\`${s.path}\`**`, s.description, '']),
+    '## 🚀 How To Get Started',
+    '',
+    ...(parsed.setup ?? []).map((s, i) => `${i + 1}. ${s}`),
+    '',
+    '## 🏁 Where To Start Contributing',
+    '',
+    ...(parsed.contribute ?? []).map(c => `- ${c}`),
+    '',
+    '---',
+    '',
+    '*Generated with [RepoReady](https://github.com/Maneesh-Relanto/repoready) — instant AI-powered onboarding guides for any repo.*',
+  ];
+
+  _downloadFile(
+    lines.join('\n'),
+    `${owner}-${repo}-onboarding.md`,
+    'text/markdown'
+  );
+
+  _flashButton('btnExport', '<span>✓</span> Downloaded!', 'success', 2000);
+}
+
+/* ------------------------------------------------------------
+   Shareable Links
+   ------------------------------------------------------------ */
+
+/** Copy a pre-filled shareable URL to the clipboard. */
+export function copyShareLink() {
+  if (!lastResult) return;
+
+  const shareUrl = `${window.location.origin}${window.location.pathname}?repo=${encodeURIComponent(lastResult.url)}`;
+
+  navigator.clipboard.writeText(shareUrl).then(() => {
+    _showToast(shareUrl);
+    _flashButton('btnShare', '<span>✓</span> Copied!', 'success', 3000);
+  }).catch(() => {
+    // Clipboard API unavailable — surface the URL for manual copy
+    _showToast(`📋 Copy manually: ${shareUrl}`, 6000);
+    _flashButton('btnShare', '<span>👆</span> See link below', 'success', 6000);
+  });
+}
+
+/**
+ * If the page was loaded with a ?repo= query param, pre-fill the input
+ * and show a hint to the user.
+ */
+export function applySharedLinkIfPresent() {
+  const params   = new URLSearchParams(window.location.search);
+  const repoParam = params.get('repo');
+  if (!repoParam) return;
+
+  document.getElementById('repoUrl').value = repoParam;
+
+  const hint = document.createElement('p');
+  hint.className     = 'hint';
+  hint.style.marginTop = '8px';
+  hint.style.color     = '#a78bfa';
+  hint.textContent   = '🔗 Shared link loaded — add your API key and click Analyze →';
+  document.querySelector('.repo-input-wrapper').appendChild(hint);
+  setTimeout(() => hint.remove(), 6000);
+}
+
+/* ------------------------------------------------------------
+   Private helpers
+   ------------------------------------------------------------ */
+
+/**
+ * Trigger a file download in the browser.
+ * @param {string} content
+ * @param {string} filename
+ * @param {string} mimeType
+ */
+function _downloadFile(content, filename, mimeType) {
+  const blob = new Blob([content], { type: mimeType });
+  const a    = document.createElement('a');
+  a.href     = URL.createObjectURL(blob);
+  a.download = filename;
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+
+/**
+ * Temporarily change a button's inner HTML and add a CSS class, then revert.
+ * @param {string} id
+ * @param {string} html
+ * @param {string} cssClass
+ * @param {number} duration  ms
+ */
+function _flashButton(id, html, cssClass, duration) {
+  const btn      = document.getElementById(id);
+  const original = btn.innerHTML;
+  btn.innerHTML  = html;
+  btn.classList.add(cssClass);
+  setTimeout(() => {
+    btn.innerHTML = original;
+    btn.classList.remove(cssClass);
+  }, duration);
+}
+
+/**
+ * Show the share toast with a message, then hide after a delay.
+ * @param {string} message
+ * @param {number} [duration=3000]
+ */
+function _showToast(message, duration = 3000) {
+  const toast         = document.getElementById('shareToast');
+  toast.textContent   = message;
+  toast.style.display = 'block';
+  setTimeout(() => { toast.style.display = 'none'; }, duration);
+}
+
+/* ------------------------------------------------------------
+   Recent Repos History (localStorage)
+   ------------------------------------------------------------ */
+
+const HISTORY_KEY = 'repoready_history';
+const HISTORY_MAX = 6;
+
+/**
+ * Persist an analyzed repo to localStorage and refresh the recent chips.
+ * @param {string} owner
+ * @param {string} repo
+ * @param {string} url
+ */
+export function saveToHistory(owner, repo, url) {
+  let history = _getHistory();
+  // Remove existing entry for same URL (move-to-front)
+  history = history.filter(h => h.url !== url);
+  history.unshift({ owner, repo, url, ts: Date.now() });
+  history = history.slice(0, HISTORY_MAX);
+  try {
+    localStorage.setItem(HISTORY_KEY, JSON.stringify(history));
+  } catch { /* storage unavailable or full */ }
+  renderHistory();
+}
+
+/**
+ * Read history entries from localStorage.
+ * @returns {Array<{owner:string, repo:string, url:string, ts:number}>}
+ */
+function _getHistory() {
+  try {
+    return JSON.parse(localStorage.getItem(HISTORY_KEY) || '[]');
+  } catch {
+    return [];
+  }
+}
+
+/**
+ * Render recent repo chips in the UI.
+ * Called on page load and after every analysis.
+ */
+export function renderHistory() {
+  const history   = _getHistory();
+  const container = document.getElementById('recentRepos');
+  const chipsEl   = document.getElementById('recentChips');
+  if (!container || !chipsEl) return;
+
+  if (history.length === 0) {
+    container.style.display = 'none';
+    return;
+  }
+
+  chipsEl.innerHTML =
+    history.map(h =>
+      `<button class="recent-chip"
+         onclick="loadFromHistory('${encodeURIComponent(h.url)}')"
+         title="${h.url}">${h.owner}/${h.repo}</button>`
+    ).join('') +
+    `<button class="recent-chip chip-clear" onclick="clearHistory()">✕ Clear</button>`;
+
+  container.style.display = 'block';
+}
+
+/** Wipe history from localStorage and collapse the section. */
+export function clearHistory() {
+  try { localStorage.removeItem(HISTORY_KEY); } catch { /* */ }
+  renderHistory();
+}

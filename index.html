@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Instant AI-powered onboarding guides for any GitHub, GitLab, or Bitbucket repository. Supports Claude, OpenAI, Gemini, Mistral, and xAI Grok." />
+  <title>RepoReady — Instant Codebase Onboarding</title>
+
+  <!-- Favicon -->
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🚀</text></svg>" />
+
+  <!-- Open Graph -->
+  <meta property="og:type"        content="website" />
+  <meta property="og:title"       content="RepoReady — Instant Codebase Onboarding" />
+  <meta property="og:description" content="Paste any GitHub, GitLab, or Bitbucket repo URL and get an AI-generated onboarding guide in seconds. Supports Claude, OpenAI, Gemini, Mistral AI, and xAI Grok. No install, no backend, zero data stored." />
+  <meta property="og:url"         content="https://maneesh-relanto.github.io/repoready/" />
+  <meta property="og:image"       content="https://maneesh-relanto.github.io/repoready/og-image.png" />
+
+  <!-- Twitter Card -->
+  <meta name="twitter:card"        content="summary_large_image" />
+  <meta name="twitter:title"       content="RepoReady — Instant Codebase Onboarding" />
+  <meta name="twitter:description" content="Paste any GitHub, GitLab, or Bitbucket repo URL and get an AI-generated onboarding guide in seconds." />
+  <meta name="twitter:image"       content="https://maneesh-relanto.github.io/repoready/og-image.png" />
+
+  <!-- Fonts -->
+  <link
+    href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Syne:wght@400;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+
+  <!-- Styles -->
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+
+<div class="container">
+
+  <!-- ── Header ───────────────────────────────────────────── -->
+  <header>
+    <div class="logo-badge"><span>●</span>&nbsp; RepoReady</div>
+    <h1>Understand any codebase<br><span class="green">instantly.</span></h1>
+    <p class="subtitle">
+      Paste a repo URL and get an AI-generated onboarding guide —
+      no more getting lost in unfamiliar code.
+    </p>
+  </header>
+
+  <!-- ── AI Provider Config ───────────────────────────────── -->
+  <div class="card" id="aiConfigCard">
+    <h2 class="card-title">// AI Provider Config</h2>
+
+    <div class="provider-tabs ai-provider-tabs">
+      <button class="provider-tab active"  onclick="selectAIProvider('claude', this)">Claude (Anthropic)</button>
+      <button class="provider-tab openai"  onclick="selectAIProvider('openai', this)">OpenAI</button>
+      <button class="provider-tab gemini"  onclick="selectAIProvider('gemini', this)">Gemini (Google)</button>
+      <button class="provider-tab mistral" onclick="selectAIProvider('mistral', this)">Mistral AI</button>
+      <button class="provider-tab xai"     onclick="selectAIProvider('xai', this)">xAI Grok</button>
+    </div>
+
+    <div class="input-row full">
+      <input
+        type="password"
+        id="apiKey"
+        placeholder="sk-ant-..."
+        autocomplete="off"
+        aria-label="AI API key"
+      />
+    </div>
+
+    <div class="input-row full" style="margin-top: 8px;">
+      <select id="modelSelect" aria-label="AI model">
+        <option value="claude-sonnet-4-6">claude-sonnet-4-6 (recommended)</option>
+        <option value="claude-opus-4-6">claude-opus-4-6</option>
+        <option value="claude-haiku-4-5-20251001">claude-haiku-4-5-20251001 (fast)</option>
+      </select>
+    </div>
+
+    <p class="hint">
+      🔒 Your key stays in this browser tab and is never stored or sent anywhere
+      except the AI provider's API.
+    </p>
+  </div>
+
+  <!-- ── Git Provider Token ───────────────────────────────── -->
+  <div class="card" id="gitConfigCard">
+    <hr class="card-divider" />
+    <h2 class="card-title">
+      // Git Provider Token
+      <span class="optional-label">(optional — unlocks private repos &amp; higher rate limits)</span>
+    </h2>
+
+    <div class="provider-tabs" id="gitProviderTabs">
+      <button class="provider-tab active"    onclick="selectGitProvider('github', this)">GitHub</button>
+      <button class="provider-tab gitlab"    onclick="selectGitProvider('gitlab', this)">GitLab</button>
+      <button class="provider-tab bitbucket" onclick="selectGitProvider('bitbucket', this)">Bitbucket</button>
+    </div>
+
+    <div class="input-row full">
+      <input
+        type="password"
+        id="gitToken"
+        placeholder="ghp_... (optional)"
+        autocomplete="off"
+        aria-label="Git personal access token"
+      />
+    </div>
+
+    <p class="hint" id="gitTokenHint">
+      🐙 GitHub: Settings → Developer settings → Personal access tokens.
+      Without token: 60 req/hr. With token: 5,000 req/hr.
+    </p>
+  </div>
+
+  <!-- ── Repository URL ───────────────────────────────────── -->
+  <div class="repo-input-wrapper">
+    <h2>
+      // Repository URL
+      <span class="platform-label">&nbsp; GitHub · GitLab · Bitbucket</span>
+    </h2>
+    <div class="input-with-btn">
+      <input
+        type="url"
+        id="repoUrl"
+        placeholder="https://github.com/owner/repo"
+        aria-label="Repository URL"
+      />
+      <button class="btn-analyze" onclick="analyzeRepo()">Analyze →</button>
+    </div>
+
+    <!-- Recent repos (populated by localStorage) -->
+    <div id="recentRepos" style="display:none;" aria-label="Recently analyzed repositories">
+      <p class="recent-label">Recent</p>
+      <div class="recent-chips" id="recentChips"></div>
+    </div>
+  </div>
+
+  <!-- ── Error Banner ─────────────────────────────────────── -->
+  <div id="error" role="alert" aria-live="polite"></div>
+
+  <!-- ── Loading State ────────────────────────────────────── -->
+  <div id="loading" aria-live="polite" aria-busy="true">
+    <div class="loader-ring"></div>
+    <div class="loader-text" id="loadingText">
+      Fetching repository data<span class="cursor"></span>
+    </div>
+  </div>
+
+  <!-- ── Results ──────────────────────────────────────────── -->
+  <div id="results">
+
+    <!-- Repo identity -->
+    <div class="repo-header">
+      <div class="repo-icon" aria-hidden="true">📦</div>
+      <div>
+        <div class="repo-name" id="resultRepoName">—</div>
+        <div class="repo-url"  id="resultRepoUrl">—</div>
+      </div>
+    </div>
+
+    <!-- Action bar -->
+    <div class="export-bar">
+      <button class="btn-share"  id="btnShare"  onclick="copyShareLink()">
+        <span aria-hidden="true">🔗</span> Copy Share Link
+      </button>
+      <button class="btn-export" id="btnExport" onclick="exportMarkdown()">
+        <span aria-hidden="true">⬇</span> Export as Markdown
+      </button>
+    </div>
+    <div class="share-toast" id="shareToast" aria-live="polite"></div>
+
+    <!-- Section: Summary -->
+    <section class="section" id="sec-summary">
+      <div class="section-label">
+        <div class="icon" aria-hidden="true">💡</div>
+        What This Project Does
+      </div>
+      <div class="section-content" id="content-summary"></div>
+    </section>
+
+    <!-- Section: Tech Stack -->
+    <section class="section" id="sec-stack">
+      <div class="section-label">
+        <div class="icon" aria-hidden="true">🧩</div>
+        Tech Stack
+      </div>
+      <div class="section-content" id="content-stack"></div>
+    </section>
+
+    <!-- Section: Folder Structure -->
+    <section class="section" id="sec-structure">
+      <div class="section-label">
+        <div class="icon" aria-hidden="true">🗂️</div>
+        Folder Structure Explained
+      </div>
+      <div class="section-content" id="content-structure"></div>
+    </section>
+
+    <!-- Section: Setup -->
+    <section class="section" id="sec-setup">
+      <div class="section-label">
+        <div class="icon" aria-hidden="true">🚀</div>
+        How To Get Started
+      </div>
+      <div class="section-content" id="content-setup"></div>
+    </section>
+
+    <!-- Section: Contribute -->
+    <section class="section" id="sec-contribute">
+      <div class="section-label">
+        <div class="icon" aria-hidden="true">🏁</div>
+        Where To Start Contributing
+      </div>
+      <div class="section-content" id="content-contribute"></div>
+    </section>
+
+  </div><!-- /#results -->
+
+  <!-- ── Footer ───────────────────────────────────────────── -->
+  <footer>
+    Built for the
+    <a href="https://dev.to/challenges/weekend-2026-02-28" target="_blank" rel="noopener">
+      DEV Weekend Challenge
+    </a>
+    · Made with ♥ by
+    <a href="https://github.com/Maneesh-Relanto" target="_blank" rel="noopener">Maneesh-Relanto</a>
+    ·
+    <a href="https://github.com/Maneesh-Relanto/repoready" target="_blank" rel="noopener">Source on GitHub</a>
+  </footer>
+
+</div><!-- /.container -->
+
+<!-- JS modules -->
+<script type="module" src="js/app.js"></script>
+
+</body>
+</html>

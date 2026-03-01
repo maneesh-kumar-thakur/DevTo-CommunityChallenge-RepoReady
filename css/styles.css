@@ -1,0 +1,806 @@
+/* ============================================================
+   RepoReady — styles.css
+   Design tokens, layout, components, animations
+   ============================================================ */
+
+/* ------------------------------------------------------------
+   1. Design Tokens
+   ------------------------------------------------------------ */
+:root {
+  --color-bg:        #0a0a0f;
+  --color-surface:   #111118;
+  --color-surface-2: #1a1a24;
+  --color-border:    #2a2a3a;
+  --color-accent:    #00ff88;
+  --color-accent-2:  #7c3aed;
+  --color-accent-3:  #f59e0b;
+  --color-text:      #e8e8f0;
+  --color-muted:     #6b6b80;
+  --color-danger:    #ff4466;
+  --color-openai:    #10a37f;
+  --color-gitlab:    #fc6d26;
+  --color-bitbucket: #0052cc;
+  --color-mistral:   #ff7000;
+  --color-xai:       #8b5cf6;
+
+  --radius-sm:  6px;
+  --radius-md:  10px;
+  --radius-lg:  16px;
+  --radius-pill: 999px;
+
+  --font-display: 'Syne', sans-serif;
+  --font-mono:    'Space Mono', monospace;
+
+  --transition-fast: 0.2s ease;
+}
+
+/* ------------------------------------------------------------
+   2. Reset & Base
+   ------------------------------------------------------------ */
+*,
+*::before,
+*::after {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: var(--font-display);
+  background: var(--color-bg);
+  color: var(--color-text);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* Subtle grid background */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(0, 255, 136, 0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0, 255, 136, 0.03) 1px, transparent 1px);
+  background-size: 40px 40px;
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* ------------------------------------------------------------
+   3. Layout
+   ------------------------------------------------------------ */
+.container {
+  position: relative;
+  z-index: 1;
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 0 24px;
+}
+
+/* ------------------------------------------------------------
+   4. Header
+   ------------------------------------------------------------ */
+header {
+  padding: 48px 0 32px;
+  text-align: center;
+}
+
+.logo-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(0, 255, 136, 0.08);
+  border: 1px solid rgba(0, 255, 136, 0.2);
+  border-radius: var(--radius-pill);
+  padding: 6px 16px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--color-accent);
+  letter-spacing: 0.1em;
+  margin-bottom: 24px;
+  text-transform: uppercase;
+}
+
+.logo-badge span {
+  animation: blink 1.5s step-end infinite;
+}
+
+h1 {
+  font-size: clamp(2.4rem, 6vw, 4rem);
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  margin-bottom: 16px;
+}
+
+h1 .green {
+  color: var(--color-accent);
+}
+
+.subtitle {
+  color: var(--color-muted);
+  font-size: 1.05rem;
+  font-weight: 400;
+  max-width: 520px;
+  margin: 0 auto;
+  line-height: 1.6;
+}
+
+/* ------------------------------------------------------------
+   5. Cards
+   ------------------------------------------------------------ */
+.card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  padding: 28px;
+}
+
+.card + .card {
+  border-top: none;
+  border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+  margin-top: 0;
+}
+
+.card:first-of-type {
+  margin-top: 36px;
+  margin-bottom: 0;
+}
+
+.card-title {
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--color-muted);
+  margin-bottom: 20px;
+  font-family: var(--font-mono);
+}
+
+.card-title .optional-label {
+  font-weight: 400;
+  color: var(--color-muted);
+  font-size: 10px;
+  letter-spacing: 0;
+}
+
+.card-divider {
+  border: none;
+  border-top: 1px solid var(--color-border);
+  margin: 0 0 20px;
+}
+
+/* ------------------------------------------------------------
+   6. Provider Tabs
+   ------------------------------------------------------------ */
+.provider-tabs {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 20px;
+  flex-wrap: wrap;
+}
+
+.provider-tab {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  padding: 8px 16px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-border);
+  background: transparent;
+  color: var(--color-muted);
+  cursor: pointer;
+  transition: all var(--transition-fast);
+  letter-spacing: 0.05em;
+}
+
+.provider-tab:hover {
+  border-color: var(--color-accent);
+  color: var(--color-text);
+}
+
+/* AI provider active states */
+.provider-tab.active {
+  background: rgba(0, 255, 136, 0.1);
+  border-color: var(--color-accent);
+  color: var(--color-accent);
+}
+
+.provider-tab.openai.active {
+  background: rgba(16, 163, 127, 0.1);
+  border-color: var(--color-openai);
+  color: var(--color-openai);
+}
+
+.provider-tab.gemini.active {
+  background: rgba(245, 158, 11, 0.1);
+  border-color: var(--color-accent-3);
+  color: var(--color-accent-3);
+}
+
+/* Git provider active states */
+.provider-tab.gitlab.active {
+  background: rgba(252, 109, 38, 0.1);
+  border-color: var(--color-gitlab);
+  color: var(--color-gitlab);
+}
+
+.provider-tab.bitbucket.active {
+  background: rgba(0, 82, 204, 0.1);
+  border-color: var(--color-bitbucket);
+  color: #6c9eff;
+}
+
+.provider-tab.mistral.active {
+  background: rgba(255, 112, 0, 0.1);
+  border-color: var(--color-mistral);
+  color: var(--color-mistral);
+}
+
+.provider-tab.xai.active {
+  background: rgba(139, 92, 246, 0.1);
+  border-color: var(--color-xai);
+  color: var(--color-xai);
+}
+
+/* ------------------------------------------------------------
+   7. Form Elements
+   ------------------------------------------------------------ */
+.input-row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.input-row.full {
+  grid-template-columns: 1fr;
+}
+
+input,
+select {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  background: var(--color-surface-2);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  color: var(--color-text);
+  padding: 12px 16px;
+  outline: none;
+  transition: border-color var(--transition-fast);
+  width: 100%;
+}
+
+input:focus,
+select:focus {
+  border-color: var(--color-accent);
+}
+
+input::placeholder {
+  color: var(--color-muted);
+}
+
+select option {
+  background: var(--color-surface-2);
+}
+
+.hint {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--color-muted);
+  margin-top: 6px;
+}
+
+/* ------------------------------------------------------------
+   8. Repo Input Section
+   ------------------------------------------------------------ */
+.repo-input-wrapper {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  padding: 28px;
+  margin-bottom: 20px;
+  margin-top: 20px;
+}
+
+.repo-input-wrapper h2 {
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--color-muted);
+  margin-bottom: 16px;
+  font-family: var(--font-mono);
+}
+
+.repo-input-wrapper h2 .platform-label {
+  font-weight: 400;
+  color: var(--color-muted);
+  font-size: 10px;
+  letter-spacing: 0;
+}
+
+.input-with-btn {
+  display: flex;
+  gap: 10px;
+}
+
+.input-with-btn input {
+  flex: 1;
+  font-size: 14px;
+}
+
+/* ------------------------------------------------------------
+   9. Buttons
+   ------------------------------------------------------------ */
+.btn-analyze {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 14px;
+  padding: 12px 28px;
+  border-radius: var(--radius-md);
+  border: none;
+  background: var(--color-accent);
+  color: #000;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+  white-space: nowrap;
+  letter-spacing: 0.02em;
+}
+
+.btn-analyze:hover:not(:disabled) {
+  background: #00ffaa;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 20px rgba(0, 255, 136, 0.3);
+}
+
+.btn-analyze:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.btn-export {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  padding: 10px 20px;
+  border-radius: var(--radius-md);
+  border: 1px solid rgba(0, 255, 136, 0.3);
+  background: rgba(0, 255, 136, 0.06);
+  color: var(--color-accent);
+  cursor: pointer;
+  transition: all var(--transition-fast);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.btn-export:hover {
+  background: rgba(0, 255, 136, 0.12);
+  border-color: var(--color-accent);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 16px rgba(0, 255, 136, 0.15);
+}
+
+.btn-export:active,
+.btn-export.success {
+  transform: translateY(0);
+  background: rgba(0, 255, 136, 0.15);
+  border-color: var(--color-accent);
+}
+
+.btn-share {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  padding: 10px 20px;
+  border-radius: var(--radius-md);
+  border: 1px solid rgba(124, 58, 237, 0.3);
+  background: rgba(124, 58, 237, 0.06);
+  color: #a78bfa;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.btn-share:hover {
+  background: rgba(124, 58, 237, 0.12);
+  border-color: #a78bfa;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 16px rgba(124, 58, 237, 0.15);
+}
+
+.btn-share:active,
+.btn-share.success {
+  transform: translateY(0);
+  background: rgba(124, 58, 237, 0.15);
+  border-color: #a78bfa;
+}
+
+/* ------------------------------------------------------------
+   10. Loading State
+   ------------------------------------------------------------ */
+#loading {
+  display: none;
+  text-align: center;
+  padding: 60px 0;
+}
+
+.loader-ring {
+  width: 48px;
+  height: 48px;
+  border: 3px solid var(--color-border);
+  border-top-color: var(--color-accent);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+  margin: 0 auto 20px;
+}
+
+.loader-text {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  color: var(--color-muted);
+}
+
+.loader-text .cursor {
+  display: inline-block;
+  width: 8px;
+  height: 14px;
+  background: var(--color-accent);
+  margin-left: 4px;
+  vertical-align: middle;
+  animation: blink 1s step-end infinite;
+}
+
+/* ------------------------------------------------------------
+   11. Error State
+   ------------------------------------------------------------ */
+#error {
+  display: none;
+  background: rgba(255, 68, 102, 0.08);
+  border: 1px solid rgba(255, 68, 102, 0.3);
+  border-radius: var(--radius-lg);
+  padding: 16px 20px;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  color: var(--color-danger);
+  margin-bottom: 20px;
+}
+
+/* ------------------------------------------------------------
+   12. Results
+   ------------------------------------------------------------ */
+#results {
+  display: none;
+  animation: fade-up 0.4s ease;
+}
+
+.repo-header {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  padding: 24px 28px;
+  margin-bottom: 16px;
+}
+
+.repo-icon {
+  width: 48px;
+  height: 48px;
+  background: rgba(0, 255, 136, 0.1);
+  border: 1px solid rgba(0, 255, 136, 0.2);
+  border-radius: var(--radius-lg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 22px;
+  flex-shrink: 0;
+}
+
+.repo-name {
+  font-size: 1.3rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.repo-url {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--color-muted);
+  margin-top: 4px;
+}
+
+/* Export / Share action bar */
+.export-bar {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.share-toast {
+  display: none;
+  margin-top: 10px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--color-muted);
+  text-align: right;
+  word-break: break-all;
+  padding: 8px 12px;
+  background: var(--color-surface-2);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  animation: fade-up 0.2s ease;
+}
+
+/* ------------------------------------------------------------
+   13. Result Sections
+   ------------------------------------------------------------ */
+.section {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  padding: 24px 28px;
+  margin-bottom: 16px;
+  transition: border-color var(--transition-fast);
+}
+
+.section:hover {
+  border-color: rgba(0, 255, 136, 0.15);
+}
+
+.section-label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-accent);
+  font-family: var(--font-mono);
+  margin-bottom: 14px;
+}
+
+.section-label .icon {
+  width: 28px;
+  height: 28px;
+  background: rgba(0, 255, 136, 0.1);
+  border-radius: var(--radius-sm);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+}
+
+.section-content {
+  font-size: 0.95rem;
+  line-height: 1.75;
+  color: var(--color-text);
+}
+
+.section-content p {
+  margin-bottom: 10px;
+}
+
+.section-content p:last-child {
+  margin-bottom: 0;
+}
+
+/* List items */
+.section-content ul {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.section-content li {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+}
+
+.section-content li::before {
+  content: '▸';
+  color: var(--color-accent);
+  font-size: 12px;
+  margin-top: 4px;
+  flex-shrink: 0;
+}
+
+/* Tech stack tags */
+.tag-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.tag {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  padding: 5px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-2);
+  border: 1px solid var(--color-border);
+  color: var(--color-text);
+}
+
+.tag.accent {
+  background: rgba(0, 255, 136, 0.08);
+  border-color: rgba(0, 255, 136, 0.2);
+  color: var(--color-accent);
+}
+
+.tag.purple {
+  background: rgba(124, 58, 237, 0.08);
+  border-color: rgba(124, 58, 237, 0.3);
+  color: #a78bfa;
+}
+
+.tag.amber {
+  background: rgba(245, 158, 11, 0.08);
+  border-color: rgba(245, 158, 11, 0.3);
+  color: var(--color-accent-3);
+}
+
+/* Setup steps */
+.step-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.step {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+}
+
+.step-num {
+  width: 28px;
+  height: 28px;
+  background: rgba(0, 255, 136, 0.1);
+  border: 1px solid rgba(0, 255, 136, 0.2);
+  border-radius: var(--radius-sm);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--color-accent);
+  font-weight: 700;
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+.step-text {
+  font-size: 0.95rem;
+  line-height: 1.6;
+}
+
+code {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  background: var(--color-surface-2);
+  border: 1px solid var(--color-border);
+  border-radius: 4px;
+  padding: 2px 6px;
+  color: var(--color-accent);
+}
+
+/* ------------------------------------------------------------
+   14. Footer
+   ------------------------------------------------------------ */
+footer {
+  text-align: center;
+  padding: 40px 0 48px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--color-muted);
+}
+
+footer a {
+  color: var(--color-accent);
+  text-decoration: none;
+}
+
+/* ------------------------------------------------------------
+   16. Recent Repos History
+   ------------------------------------------------------------ */
+#recentRepos {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--color-border);
+}
+
+.recent-label {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--color-muted);
+  margin-bottom: 8px;
+}
+
+.recent-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.recent-chip {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  padding: 5px 12px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--color-border);
+  background: transparent;
+  color: var(--color-muted);
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+
+.recent-chip:hover {
+  border-color: var(--color-accent);
+  color: var(--color-text);
+}
+
+.recent-chip.chip-clear {
+  color: var(--color-danger);
+  border-color: rgba(255, 68, 102, 0.2);
+  opacity: 0.7;
+}
+
+.recent-chip.chip-clear:hover {
+  opacity: 1;
+  background: rgba(255, 68, 102, 0.08);
+  border-color: var(--color-danger);
+}
+
+/* ------------------------------------------------------------
+   17. Animations
+   ------------------------------------------------------------ */
+@keyframes blink {
+  0%, 100% { opacity: 1; }
+  50%       { opacity: 0; }
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes fade-up {
+  from { opacity: 0; transform: translateY(16px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ------------------------------------------------------------
+   18. Responsive
+   ------------------------------------------------------------ */
+@media (max-width: 600px) {
+  .input-with-btn {
+    flex-direction: column;
+  }
+
+  .provider-tabs {
+    gap: 6px;
+  }
+
+  .export-bar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .btn-export,
+  .btn-share {
+    justify-content: center;
+  }
+}
