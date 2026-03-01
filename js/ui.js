@@ -36,17 +36,45 @@ export function selectAIProvider(provider, el) {
 }
 
 /**
- * Switch the active Git provider tab and update token hint + URL placeholder.
+ * Switch the active Git provider tab and update token hint + placeholder.
+ * Can be called programmatically (no el) or from an onclick handler (with el).
  * @param {string} provider
- * @param {HTMLElement} el
+ * @param {HTMLElement|null} [el]  The clicked tab element, or null for auto-switch
  */
-export function selectGitProvider(provider, el) {
+export function selectGitProvider(provider, el = null) {
   document.querySelectorAll('#gitProviderTabs .provider-tab').forEach(t => t.classList.remove('active'));
-  el.classList.add('active');
+  const target = el ?? document.querySelector(`#gitProviderTabs [data-provider="${provider}"]`);
+  if (target) target.classList.add('active');
 
-  document.getElementById('gitTokenHint').textContent   = GIT_TOKEN_HINTS[provider] ?? '';
-  document.getElementById('gitToken').placeholder        = GIT_TOKEN_PLACEHOLDERS[provider] ?? '';
-  document.getElementById('repoUrl').placeholder         = GIT_URL_PLACEHOLDERS[provider] ?? '';
+  document.getElementById('gitTokenHint').textContent = GIT_TOKEN_HINTS[provider] ?? '';
+  document.getElementById('gitToken').placeholder     = GIT_TOKEN_PLACEHOLDERS[provider] ?? '';
+  document.getElementById('repoUrl').placeholder      = GIT_URL_PLACEHOLDERS[provider] ?? '';
+}
+
+/**
+ * Detect the Git platform from a URL and auto-switch the provider tab + badge.
+ * Called on every keystroke in the repo URL input.
+ * @param {string} url
+ */
+export function autoSelectGitProvider(url) {
+  let platform = null;
+  if (/github\.com/i.test(url))     platform = 'github';
+  else if (/gitlab\.com/i.test(url))     platform = 'gitlab';
+  else if (/bitbucket\.org/i.test(url))  platform = 'bitbucket';
+
+  const badge = document.getElementById('detectedPlatform');
+  if (badge) {
+    if (platform) {
+      const icons = { github: '🐙', gitlab: '🦊', bitbucket: '🪣' };
+      const names = { github: 'GitHub', gitlab: 'GitLab', bitbucket: 'Bitbucket' };
+      badge.textContent    = `${icons[platform]} ${names[platform]} detected`;
+      badge.style.display  = 'inline-flex';
+    } else {
+      badge.style.display  = 'none';
+    }
+  }
+
+  if (platform) selectGitProvider(platform);
 }
 
 /* ------------------------------------------------------------
@@ -223,11 +251,13 @@ export function copyShareLink() {
  * and show a hint to the user.
  */
 export function applySharedLinkIfPresent() {
-  const params   = new URLSearchParams(window.location.search);
+  const params    = new URLSearchParams(window.location.search);
   const repoParam = params.get('repo');
   if (!repoParam) return;
 
   document.getElementById('repoUrl').value = repoParam;
+  // Auto-switch the git provider tab to match the shared URL
+  autoSelectGitProvider(repoParam);
 
   const hint = document.createElement('p');
   hint.className     = 'hint';

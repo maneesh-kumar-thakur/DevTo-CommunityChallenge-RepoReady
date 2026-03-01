@@ -21,6 +21,7 @@ import {
   saveToHistory,
   renderHistory,
   clearHistory,
+  autoSelectGitProvider,
 } from './ui.js';
 
 /* ------------------------------------------------------------
@@ -46,10 +47,11 @@ window.selectGitProvider = (provider, el) => {
    Action handlers (called from HTML onclick)
    ------------------------------------------------------------ */
 
-window.analyzeRepo    = analyzeRepo;
-window.exportMarkdown = exportMarkdown;
-window.copyShareLink  = copyShareLink;
-window.clearHistory   = clearHistory;
+window.analyzeRepo          = analyzeRepo;
+window.exportMarkdown       = exportMarkdown;
+window.copyShareLink        = copyShareLink;
+window.clearHistory         = clearHistory;
+window.autoSelectGitProvider = autoSelectGitProvider;
 
 /** Pre-fill the URL input from a history chip and scroll to the Analyze button. */
 window.loadFromHistory = (encodedUrl) => {

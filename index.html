@@ -81,6 +81,31 @@
     </p>
   </div>
 
+  <!-- ── Repository URL ───────────────────────────────────── -->
+  <div class="repo-input-wrapper">
+    <h2>
+      // Repository URL
+      <span class="platform-label">&nbsp; GitHub · GitLab · Bitbucket</span>
+      <span class="detected-platform" id="detectedPlatform"></span>
+    </h2>
+    <div class="input-with-btn">
+      <input
+        type="url"
+        id="repoUrl"
+        placeholder="https://github.com/owner/repo"
+        aria-label="Repository URL"
+        oninput="autoSelectGitProvider(this.value)"
+      />
+      <button class="btn-analyze" onclick="analyzeRepo()">Analyze →</button>
+    </div>
+
+    <!-- Recent repos (populated by localStorage) -->
+    <div id="recentRepos" style="display:none;" aria-label="Recently analyzed repositories">
+      <p class="recent-label">Recent</p>
+      <div class="recent-chips" id="recentChips"></div>
+    </div>
+  </div>
+
   <!-- ── Git Provider Token ───────────────────────────────── -->
   <div class="card" id="gitConfigCard">
     <hr class="card-divider" />
@@ -90,9 +115,9 @@
     </h2>
 
     <div class="provider-tabs" id="gitProviderTabs">
-      <button class="provider-tab active"    onclick="selectGitProvider('github', this)">GitHub</button>
-      <button class="provider-tab gitlab"    onclick="selectGitProvider('gitlab', this)">GitLab</button>
-      <button class="provider-tab bitbucket" onclick="selectGitProvider('bitbucket', this)">Bitbucket</button>
+      <button class="provider-tab active"    data-provider="github"    onclick="selectGitProvider('github', this)">GitHub</button>
+      <button class="provider-tab gitlab"    data-provider="gitlab"    onclick="selectGitProvider('gitlab', this)">GitLab</button>
+      <button class="provider-tab bitbucket" data-provider="bitbucket" onclick="selectGitProvider('bitbucket', this)">Bitbucket</button>
     </div>
 
     <div class="input-row full">
@@ -109,29 +134,6 @@
       🐙 GitHub: Settings → Developer settings → Personal access tokens.
       Without token: 60 req/hr. With token: 5,000 req/hr.
     </p>
-  </div>
-
-  <!-- ── Repository URL ───────────────────────────────────── -->
-  <div class="repo-input-wrapper">
-    <h2>
-      // Repository URL
-      <span class="platform-label">&nbsp; GitHub · GitLab · Bitbucket</span>
-    </h2>
-    <div class="input-with-btn">
-      <input
-        type="url"
-        id="repoUrl"
-        placeholder="https://github.com/owner/repo"
-        aria-label="Repository URL"
-      />
-      <button class="btn-analyze" onclick="analyzeRepo()">Analyze →</button>
-    </div>
-
-    <!-- Recent repos (populated by localStorage) -->
-    <div id="recentRepos" style="display:none;" aria-label="Recently analyzed repositories">
-      <p class="recent-label">Recent</p>
-      <div class="recent-chips" id="recentChips"></div>
-    </div>
   </div>
 
   <!-- ── Error Banner ─────────────────────────────────────── -->
