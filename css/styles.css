@@ -914,27 +914,120 @@ select option {
    ------------------------------------------------------------ */
 #cacheNotice {
   display: none;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  background: rgba(245, 158, 11, 0.07);
-  border: 1px solid rgba(245, 158, 11, 0.25);
+  flex-direction: column;
+  gap: 0;
+  background: var(--color-surface);
+  border: 2px solid rgba(245, 158, 11, 0.55);
   border-radius: var(--radius-lg);
-  padding: 12px 18px;
-  font-family: var(--font-mono);
-  font-size: 12px;
   margin-bottom: 20px;
+  overflow: hidden;
+  box-shadow: 0 0 24px rgba(245, 158, 11, 0.12);
+  animation: fade-up 0.25s ease;
+}
+
+.cache-badge {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(245, 158, 11, 0.10);
+  border-bottom: 1px solid rgba(245, 158, 11, 0.25);
+  padding: 10px 18px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--color-accent-3);
+}
+
+.cache-badge-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--color-accent-3);
+  animation: blink 1.5s step-end infinite;
+  flex-shrink: 0;
+}
+
+.cache-body {
+  padding: 16px 18px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 20px;
   flex-wrap: wrap;
 }
 
-.cache-notice-text {
-  color: var(--color-muted);
+.cache-info {
   flex: 1;
+  min-width: 0;
 }
 
-.cache-notice-text strong {
-  color: var(--color-text);
+.cache-repo {
+  font-family: var(--font-mono);
+  font-size: 14px;
   font-weight: 700;
+  color: var(--color-text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin-bottom: 6px;
+}
+
+.cache-meta {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--color-muted);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+
+.cache-meta-pill {
+  background: var(--color-surface-2);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  padding: 2px 8px;
+  font-size: 10px;
+  letter-spacing: 0.05em;
+}
+
+.cache-desc {
+  font-size: 12px;
+  color: var(--color-muted);
+  margin-top: 8px;
+  line-height: 1.5;
+  font-family: var(--font-mono);
+}
+
+.cache-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.btn-use-cached {
+  background: rgba(0, 255, 136, 0.08);
+  border: 1px solid rgba(0, 255, 136, 0.3);
+  border-radius: var(--radius-md);
+  color: var(--color-accent);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  padding: 8px 16px;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+  white-space: nowrap;
+  text-align: center;
+}
+
+.btn-use-cached:hover {
+  background: rgba(0, 255, 136, 0.15);
+  border-color: var(--color-accent);
+  transform: translateY(-1px);
 }
 
 .btn-rerun {
@@ -946,10 +1039,11 @@ select option {
   font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.06em;
-  padding: 6px 14px;
+  padding: 8px 16px;
   cursor: pointer;
   transition: all var(--transition-fast);
   white-space: nowrap;
+  text-align: center;
 }
 
 .btn-rerun:hover {
@@ -958,10 +1052,27 @@ select option {
   transform: translateY(-1px);
 }
 
+[data-theme="light"] .btn-use-cached {
+  background: rgba(0, 107, 60, 0.07);
+  border-color: rgba(0, 107, 60, 0.25);
+  color: #006b3c;
+}
+[data-theme="light"] .btn-use-cached:hover {
+  background: rgba(0, 107, 60, 0.14);
+}
 [data-theme="light"] .btn-rerun {
   color: #92400e;
   background: rgba(245, 158, 11, 0.08);
   border-color: rgba(180, 100, 0, 0.3);
+}
+[data-theme="light"] #cacheNotice {
+  border-color: rgba(180, 100, 0, 0.45);
+  box-shadow: 0 0 16px rgba(180, 100, 0, 0.08);
+}
+[data-theme="light"] .cache-badge {
+  background: rgba(245, 158, 11, 0.08);
+  border-color: rgba(180, 100, 0, 0.2);
+  color: #92400e;
 }
 
 /* ------------------------------------------------------------
@@ -1203,6 +1314,90 @@ footer a {
   color: var(--color-accent);
   text-decoration: none;
 }
+
+/* ------------------------------------------------------------
+   15. Help Tooltip (?)
+   ------------------------------------------------------------ */
+.help-tip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 1px solid var(--color-border);
+  background: var(--color-surface-2);
+  color: var(--color-muted);
+  font-family: var(--font-mono);
+  font-size: 9px;
+  font-weight: 700;
+  cursor: default;
+  position: relative;
+  vertical-align: middle;
+  margin-left: 6px;
+  flex-shrink: 0;
+  transition: border-color var(--transition-fast), color var(--transition-fast);
+}
+
+.help-tip:hover,
+.help-tip:focus {
+  border-color: var(--color-accent);
+  color: var(--color-text);
+  outline: none;
+}
+
+/* Tooltip bubble */
+.help-tip::after {
+  content: attr(data-tip);
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--color-surface-2);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: 9px 13px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--color-text);
+  line-height: 1.55;
+  white-space: pre-wrap;
+  width: 240px;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.15s ease;
+  z-index: 500;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+  text-transform: none;
+  letter-spacing: 0;
+  font-weight: 400;
+}
+
+/* Tooltip arrow */
+.help-tip::before {
+  content: '';
+  position: absolute;
+  bottom: calc(100% + 2px);
+  left: 50%;
+  transform: translateX(-50%);
+  border: 5px solid transparent;
+  border-top-color: var(--color-border);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.15s ease;
+  z-index: 501;
+}
+
+.help-tip:hover::after,
+.help-tip:focus::after,
+.help-tip:hover::before,
+.help-tip:focus::before {
+  opacity: 1;
+}
+
+/* Keep tooltip on screen when near left edge */
+.help-tip.tip-left::after  { left: 0;   transform: none; }
+.help-tip.tip-right::after { left: auto; right: 0; transform: none; }
 
 /* ------------------------------------------------------------
    16. Section Copy Button

@@ -55,6 +55,7 @@ window.selectGitProvider = (provider, el) => {
 
 window.analyzeRepo           = analyzeRepo;
 window.rerunAnalysis         = () => analyzeRepo(true);
+window.hideCacheNotice       = hideCacheNotice;
 window.exportMarkdown        = exportMarkdown;
 window.copyShareLink         = copyShareLink;
 window.clearHistory          = clearHistory;

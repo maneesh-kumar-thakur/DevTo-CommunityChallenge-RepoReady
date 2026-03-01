@@ -460,10 +460,35 @@ export function showCacheNotice(entry) {
   if (!el) return;
   const time     = _relativeTime(entry.ts);
   const provider = (entry.provider ?? 'AI').toLowerCase();
-  el.innerHTML =
-    `<span class="cache-notice-text">⚡ Cached result &mdash; <strong>${entry.owner}/${entry.repo}</strong> &middot; ${provider} &middot; ${time}</span>` +
-    `<button class="btn-rerun" onclick="rerunAnalysis()">&#8635; Re-run</button>`;
+  const model    = entry.model ? `${entry.model}` : null;
+  const metaPills = [
+    `<span class="cache-meta-pill">${provider}</span>`,
+    model ? `<span class="cache-meta-pill">${model}</span>` : '',
+    `<span class="cache-meta-pill">${time}</span>`,
+  ].join('');
+
+  el.innerHTML = `
+    <div class="cache-badge">
+      <span class="cache-badge-dot"></span>
+      Saved result loaded instantly
+    </div>
+    <div class="cache-body">
+      <div class="cache-info">
+        <div class="cache-repo">🗂️ ${entry.owner}/${entry.repo}</div>
+        <div class="cache-meta">${metaPills}</div>
+        <p class="cache-desc">
+          This is the result from your last analysis.<br>
+          It loaded instantly — no API call was made.
+          Want fresh output? Click <strong>Re‑run ↻</strong> on the right.
+        </p>
+      </div>
+      <div class="cache-actions">
+        <button class="btn-use-cached" onclick="hideCacheNotice()">&#10003; Keep this result</button>
+        <button class="btn-rerun"      onclick="rerunAnalysis()">&#8635; Re‑run with AI</button>
+      </div>
+    </div>`;
   el.style.display = 'flex';
+  el.style.flexDirection = 'column';
 }
 
 /** Hide the cache-hit notice bar. */
