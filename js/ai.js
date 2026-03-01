@@ -37,8 +37,13 @@ ${pkgFile ? `${pkgFile}:\n${pkgJson}` : ''}
 
 Respond ONLY with valid JSON in exactly this structure — no markdown fences, no extra keys:
 {
-  "summary":   "2-3 sentences explaining what this project does in plain English",
-  "stack":     ["tech1", "tech2", "tech3"],
+  "summary":        "2-3 sentences explaining what this project does in plain English",
+  "stack":          ["tech1", "tech2", "tech3"],
+  "complexity":     { "level": "Beginner|Intermediate|Advanced", "reason": "one-line explanation why" },
+  "prerequisites":  ["what a developer should already know, e.g. Node.js, TypeScript, Docker"],
+  "onboarding_time":"rough time estimate to become productive, e.g. '~2–3 hours'",
+  "gotchas":        ["things that commonly trip up newcomers to this codebase"],
+  "demo_url":       "live demo URL from the README or description, or null if none found",
   "structure": [
     { "path": "src/",    "description": "what this folder contains" },
     { "path": "tests/",  "description": "what this folder contains" }
@@ -56,7 +61,9 @@ Respond ONLY with valid JSON in exactly this structure — no markdown fences, n
 
 Rules:
 - Include 5–8 structure items, 4–6 setup steps, 3–5 contribute tips.
-- Be specific to this repository — avoid generic placeholder text.`;
+- Include 2–4 gotchas, 2–5 prerequisites (be specific — list actual technologies and versions).
+- Be specific to this repository — avoid generic placeholder text.
+- For demo_url: only include a valid URL clearly shown in the README or description; otherwise null.`;
 }
 
 /* ------------------------------------------------------------

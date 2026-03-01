@@ -1144,6 +1144,180 @@ select option {
 }
 
 /* ------------------------------------------------------------
+   12b. Quick Snapshot Hero Card
+   ------------------------------------------------------------ */
+.hero-card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  padding: 20px 24px;
+  margin-bottom: 16px;
+  display: none; /* shown by JS when fields are present */
+}
+
+/* Top row: complexity badge + pills */
+.hero-top {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+/* Complexity badge */
+.complexity-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 12px;
+  border-radius: var(--radius-pill);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  border: 1px solid;
+}
+.complexity-badge.beginner {
+  background: rgba(34, 197, 94, 0.12);
+  color: #4ade80;
+  border-color: rgba(34, 197, 94, 0.3);
+}
+.complexity-badge.intermediate {
+  background: rgba(245, 158, 11, 0.12);
+  color: #fbbf24;
+  border-color: rgba(245, 158, 11, 0.3);
+}
+.complexity-badge.advanced {
+  background: rgba(239, 68, 68, 0.12);
+  color: #f87171;
+  border-color: rgba(239, 68, 68, 0.3);
+}
+
+/* Generic small pill */
+.hero-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  border-radius: var(--radius-pill);
+  font-size: 0.75rem;
+  background: var(--color-surface-2);
+  border: 1px solid var(--color-border);
+  color: var(--color-muted);
+}
+
+/* Live demo link pill */
+.demo-pill {
+  color: var(--color-accent);
+  border-color: rgba(0, 255, 136, 0.3);
+  background: rgba(0, 255, 136, 0.06);
+  text-decoration: none;
+  transition: background var(--transition-fast);
+}
+.demo-pill:hover {
+  background: rgba(0, 255, 136, 0.14);
+}
+
+/* Complexity reason subtitle */
+.complexity-reason {
+  font-size: 0.87rem;
+  color: var(--color-muted);
+  margin: 0 0 12px;
+  line-height: 1.55;
+}
+
+/* Prerequisites row */
+.prereq-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 14px;
+}
+.prereq-label {
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--color-muted);
+  font-family: var(--font-mono);
+  margin-right: 2px;
+}
+.prereq-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 9px;
+  border-radius: var(--radius-pill);
+  font-size: 0.73rem;
+  background: rgba(124, 58, 237, 0.12);
+  border: 1px solid rgba(124, 58, 237, 0.25);
+  color: #a78bfa;
+  font-family: var(--font-mono);
+}
+
+/* Gotchas warning block */
+.gotchas-section {
+  background: rgba(245, 158, 11, 0.06);
+  border: 1px solid rgba(245, 158, 11, 0.2);
+  border-left: 3px solid var(--color-accent-3);
+  border-radius: var(--radius-md);
+  padding: 12px 16px;
+}
+.gotchas-label {
+  display: block;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  font-family: var(--font-mono);
+  color: var(--color-accent-3);
+  margin-bottom: 8px;
+}
+.gotchas-list {
+  margin: 0;
+  padding-left: 18px;
+  list-style: disc;
+}
+.gotchas-list li {
+  font-size: 0.88rem;
+  color: var(--color-text);
+  line-height: 1.6;
+  margin-bottom: 4px;
+}
+.gotchas-list li:last-child { margin-bottom: 0; }
+
+/* Light theme overrides */
+[data-theme="light"] .complexity-badge.beginner {
+  color: #16a34a;
+  background: rgba(22, 163, 74, 0.1);
+  border-color: rgba(22, 163, 74, 0.3);
+}
+[data-theme="light"] .complexity-badge.intermediate {
+  color: #d97706;
+  background: rgba(217, 119, 6, 0.1);
+  border-color: rgba(217, 119, 6, 0.35);
+}
+[data-theme="light"] .complexity-badge.advanced {
+  color: #dc2626;
+  background: rgba(220, 38, 38, 0.1);
+  border-color: rgba(220, 38, 38, 0.3);
+}
+[data-theme="light"] .prereq-tag {
+  background: rgba(109, 40, 217, 0.08);
+  border-color: rgba(109, 40, 217, 0.2);
+  color: #6d28d9;
+}
+[data-theme="light"] .demo-pill {
+  color: var(--color-accent);
+  background: rgba(0, 153, 85, 0.06);
+  border-color: rgba(0, 153, 85, 0.3);
+}
+[data-theme="light"] .gotchas-section {
+  background: rgba(217, 119, 6, 0.04);
+  border-color: rgba(217, 119, 6, 0.2);
+  border-left-color: var(--color-accent-3);
+}
+
+/* ------------------------------------------------------------
    13. Result Sections
    ------------------------------------------------------------ */
 .section {

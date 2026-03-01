@@ -142,6 +142,7 @@ export function renderResults(owner, repo, url, parsed) {
   document.getElementById('resultRepoName').textContent = `${owner}/${repo}`;
   document.getElementById('resultRepoUrl').textContent  = url;
 
+  _renderHeroCard(parsed);
   _renderSummary(parsed.summary);
   _renderStack(parsed.stack);
   _renderStructure(parsed.structure);
@@ -187,6 +188,48 @@ function _renderSetup(setup = []) {
 function _renderContribute(contribute = []) {
   const items = contribute.map(c => `<li>${c}</li>`).join('');
   document.getElementById('content-contribute').innerHTML = `<ul>${items}</ul>`;
+}
+
+/** @param {object} parsed  Full AI result object */
+function _renderHeroCard(parsed) {
+  const card = document.getElementById('heroCard');
+  if (!card) return;
+
+  const { complexity = {}, prerequisites = [], onboarding_time = '', gotchas = [], demo_url = null } = parsed;
+
+  // Hide gracefully for old cached entries lacking the new fields
+  if (!complexity.level && !prerequisites.length && !onboarding_time && !gotchas.length) {
+    card.style.display = 'none';
+    return;
+  }
+
+  const levelKey   = (complexity.level ?? '').toLowerCase();
+  const levelEmoji = { beginner: '🟢', intermediate: '🟡', advanced: '🔴' }[levelKey] ?? '🟡';
+  const levelClass = ['beginner', 'intermediate', 'advanced'].includes(levelKey) ? levelKey : 'intermediate';
+
+  const demoHtml = (demo_url && /^https?:\/\/.+/.test(demo_url))
+    ? `<a href="${demo_url}" class="hero-pill demo-pill" target="_blank" rel="noopener noreferrer">🌐 Live Demo ↗</a>`
+    : '';
+
+  const prereqHtml = prerequisites.length
+    ? `<div class="prereq-row"><span class="prereq-label">Prereqs</span>${prerequisites.map(p => `<span class="prereq-tag">${p}</span>`).join('')}</div>`
+    : '';
+
+  const gotchasHtml = gotchas.length
+    ? `<div class="gotchas-section"><span class="gotchas-label">⚠ Watch out</span><ul class="gotchas-list">${gotchas.map(g => `<li>${g}</li>`).join('')}</ul></div>`
+    : '';
+
+  card.innerHTML = `
+    <div class="hero-top">
+      <span class="complexity-badge ${levelClass}">${levelEmoji} ${complexity.level ?? 'Unknown'}</span>
+      ${onboarding_time ? `<span class="hero-pill time-pill">⏱ ${onboarding_time}</span>` : ''}
+      ${demoHtml}
+    </div>
+    ${complexity.reason ? `<p class="complexity-reason">${complexity.reason}</p>` : ''}
+    ${prereqHtml}
+    ${gotchasHtml}
+  `;
+  card.style.display = 'block';
 }
 
 /* ------------------------------------------------------------
@@ -240,6 +283,18 @@ export function exportMarkdown() {
     '',
     '---',
     '',
+    ...(parsed.complexity?.level ? [
+      '## 📊 Quick Snapshot',
+      '',
+      `**Complexity:** ${parsed.complexity.level}${parsed.complexity.reason ? ` — ${parsed.complexity.reason}` : ''}`,
+      ...(parsed.onboarding_time ? [`**Onboarding time:** ${parsed.onboarding_time}`] : []),
+      ...(parsed.prerequisites?.length ? [`**Prerequisites:** ${parsed.prerequisites.join(', ')}`] : []),
+      ...(parsed.demo_url ? [`**Live demo:** ${parsed.demo_url}`] : []),
+      ...((parsed.gotchas?.length) ? ['', '### ⚠ Gotchas', '', ...parsed.gotchas.map(g => `- ${g}`)] : []),
+      '',
+      '---',
+      '',
+    ] : []),
     '## 💡 What This Project Does',
     '',
     parsed.summary ?? '',
