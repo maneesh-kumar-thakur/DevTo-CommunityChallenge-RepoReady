@@ -222,6 +222,67 @@ async function callXAI(prompt, apiKey, model) {
  * @param {string} model
  * @returns {Promise<string>}
  */
+/**
+ * Groq — OpenAI-compatible. Free tier available, extremely fast.
+ * @param {string} prompt
+ * @param {string} apiKey
+ * @param {string} model
+ * @returns {Promise<string>}
+ */
+async function callGroq(prompt, apiKey, model) {
+  const res = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+    method: 'POST',
+    headers: {
+      'Content-Type':  'application/json',
+      'Authorization': `Bearer ${apiKey}`,
+    },
+    body: JSON.stringify({
+      model,
+      max_tokens: AI_MAX_TOKENS,
+      messages: [{ role: 'user', content: prompt }],
+    }),
+  });
+
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    throw new Error(err.error?.message || `Groq API error ${res.status}`);
+  }
+
+  const data = await res.json();
+  return data.choices[0].message.content;
+}
+
+/**
+ * Ollama — runs locally, no API key required.
+ * Requires `ollama serve` running on the user’s machine.
+ * @param {string} prompt
+ * @param {string} _apiKey  Unused — Ollama needs no authentication.
+ * @param {string} model
+ * @returns {Promise<string>}
+ */
+async function callOllama(prompt, _apiKey, model) {
+  const res = await fetch('http://localhost:11434/v1/chat/completions', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      model,
+      max_tokens: AI_MAX_TOKENS,
+      messages: [{ role: 'user', content: prompt }],
+    }),
+  }).catch(() => {
+    throw new Error('Cannot reach Ollama. Make sure it is running: ollama serve');
+  });
+
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    const msg = err.error?.message || `Ollama error ${res.status}`;
+    throw new Error(msg.includes('model') ? `${msg} — pull it first: ollama pull ${model}` : msg);
+  }
+
+  const data = await res.json();
+  return data.choices[0].message.content;
+}
+
 export async function callAI(provider, prompt, apiKey, model) {
   switch (provider) {
     case 'claude':  return callClaude(prompt, apiKey, model);
@@ -229,6 +290,8 @@ export async function callAI(provider, prompt, apiKey, model) {
     case 'gemini':  return callGemini(prompt, apiKey, model);
     case 'mistral': return callMistral(prompt, apiKey, model);
     case 'xai':     return callXAI(prompt, apiKey, model);
+    case 'groq':    return callGroq(prompt, apiKey, model);
+    case 'ollama':  return callOllama(prompt, apiKey, model);
     default: throw new Error(`Unknown AI provider: ${provider}`);
   }
 }

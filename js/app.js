@@ -22,7 +22,9 @@ import {
   renderHistory,
   clearHistory,
   autoSelectGitProvider,
+  copySectionContent,
 } from './ui.js';
+import { AI_NO_KEY_PROVIDERS } from './config.js';
 
 /* ------------------------------------------------------------
    State
@@ -47,11 +49,12 @@ window.selectGitProvider = (provider, el) => {
    Action handlers (called from HTML onclick)
    ------------------------------------------------------------ */
 
-window.analyzeRepo          = analyzeRepo;
-window.exportMarkdown       = exportMarkdown;
-window.copyShareLink        = copyShareLink;
-window.clearHistory         = clearHistory;
+window.analyzeRepo           = analyzeRepo;
+window.exportMarkdown        = exportMarkdown;
+window.copyShareLink         = copyShareLink;
+window.clearHistory          = clearHistory;
 window.autoSelectGitProvider = autoSelectGitProvider;
+window.copySectionContent    = copySectionContent;
 
 /** Pre-fill the URL input from a history chip and scroll to the Analyze button. */
 window.loadFromHistory = (encodedUrl) => {
@@ -72,8 +75,9 @@ async function analyzeRepo() {
   const apiKey = document.getElementById('apiKey').value.trim();
   const model  = document.getElementById('modelSelect').value;
 
-  if (!url)    return showError('Please enter a repository URL.');
-  if (!apiKey) return showError('Please enter your AI API key.');
+  if (!url) return showError('Please enter a repository URL.');
+  if (!apiKey && !AI_NO_KEY_PROVIDERS.has(currentAIProvider))
+    return showError('Please enter your AI API key.');
 
   const parsed = parseRepoUrl(url);
   if (!parsed) return showError('Invalid URL. Supported: github.com, gitlab.com, bitbucket.org');

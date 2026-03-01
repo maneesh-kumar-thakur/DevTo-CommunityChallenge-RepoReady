@@ -22,6 +22,8 @@
   --color-bitbucket: #0052cc;
   --color-mistral:   #ff7000;
   --color-xai:       #8b5cf6;
+  --color-groq:      #f55036;
+  --color-ollama:    #4ade80;
 
   --radius-sm:  6px;
   --radius-md:  10px;
@@ -241,6 +243,32 @@ h1 .green {
   background: rgba(139, 92, 246, 0.1);
   border-color: var(--color-xai);
   color: var(--color-xai);
+}
+
+.provider-tab.groq.active {
+  background: rgba(245, 80, 54, 0.1);
+  border-color: var(--color-groq);
+  color: var(--color-groq);
+}
+
+.provider-tab.ollama.active {
+  background: rgba(74, 222, 128, 0.1);
+  border-color: var(--color-ollama);
+  color: var(--color-ollama);
+}
+
+/* FREE / LOCAL badges inside provider tabs */
+.free-badge {
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  background: rgba(0, 255, 136, 0.15);
+  border: 1px solid rgba(0, 255, 136, 0.3);
+  border-radius: var(--radius-pill);
+  padding: 1px 5px;
+  color: var(--color-accent);
+  margin-left: 4px;
+  vertical-align: middle;
 }
 
 /* ------------------------------------------------------------
@@ -713,7 +741,33 @@ footer a {
 }
 
 /* ------------------------------------------------------------
-   16. Detected Platform Badge
+   16. Section Copy Button
+   ------------------------------------------------------------ */
+.btn-copy-section {
+  margin-left: auto;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  color: var(--color-muted);
+  font-size: 12px;
+  padding: 2px 6px;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+  line-height: 1;
+}
+
+.btn-copy-section:hover {
+  border-color: var(--color-border);
+  color: var(--color-text);
+}
+
+.btn-copy-section.success {
+  color: var(--color-accent);
+  border-color: rgba(0, 255, 136, 0.3);
+}
+
+/* ------------------------------------------------------------
+   17. Detected Platform Badge
    ------------------------------------------------------------ */
 .detected-platform {
   display: none;

@@ -32,6 +32,19 @@ export const AI_MODELS = {
     { value: 'grok-3-fast', label: 'grok-3-fast (fast)' },
     { value: 'grok-2-1212', label: 'grok-2-1212' },
   ],
+  groq: [
+    { value: 'llama-3.3-70b-versatile',  label: 'llama-3.3-70b-versatile (recommended)' },
+    { value: 'llama-3.1-8b-instant',     label: 'llama-3.1-8b-instant (fastest)' },
+    { value: 'mixtral-8x7b-32768',       label: 'mixtral-8x7b-32768' },
+    { value: 'gemma2-9b-it',             label: 'gemma2-9b-it' },
+  ],
+  ollama: [
+    { value: 'llama3.2',   label: 'llama3.2 (recommended)' },
+    { value: 'llama3.1',   label: 'llama3.1' },
+    { value: 'mistral',    label: 'mistral' },
+    { value: 'codellama',  label: 'codellama (code-focused)' },
+    { value: 'phi4',       label: 'phi4 (lightweight)' },
+  ],
 };
 
 /** @type {Record<string, string>} */
@@ -41,6 +54,21 @@ export const AI_KEY_PLACEHOLDERS = {
   gemini:  'AIza...',
   mistral: 'your-mistral-api-key',
   xai:     'xai-...',
+  groq:    'gsk_...  (free at console.groq.com)',
+  ollama:  '',
+};
+
+/**
+ * Providers that do not require an API key.
+ * The key input is hidden when these are active.
+ */
+export const AI_NO_KEY_PROVIDERS = new Set(['ollama']);
+
+/** Per-provider hint shown below the API key input. */
+export const AI_KEY_HINTS = {
+  default: '🔒 Your key stays in this browser tab and is never stored or sent anywhere except the AI provider’s API.',
+  groq:    '🆓 Groq is free — sign up at console.groq.com, no credit card required. Extremely fast inference.',
+  ollama:  '🏠 Ollama runs models locally on your machine — no API key, no cost, no data leaves your device. Run <code>ollama serve</code> before analyzing.',
 };
 
 /** @type {Record<string, string>} */

@@ -5,7 +5,7 @@
 
 'use strict';
 
-import { AI_MODELS, AI_KEY_PLACEHOLDERS, GIT_TOKEN_HINTS, GIT_TOKEN_PLACEHOLDERS, GIT_URL_PLACEHOLDERS, PLATFORM_ICONS } from './config.js';
+import { AI_MODELS, AI_KEY_PLACEHOLDERS, AI_NO_KEY_PROVIDERS, AI_KEY_HINTS, GIT_TOKEN_HINTS, GIT_TOKEN_PLACEHOLDERS, GIT_URL_PLACEHOLDERS, PLATFORM_ICONS } from './config.js';
 
 /* ------------------------------------------------------------
    Module state
@@ -32,7 +32,20 @@ export function selectAIProvider(provider, el) {
     .map(m => `<option value="${m.value}">${m.label}</option>`)
     .join('');
 
-  document.getElementById('apiKey').placeholder = AI_KEY_PLACEHOLDERS[provider] ?? 'API key...';
+  const noKey      = AI_NO_KEY_PROVIDERS.has(provider);
+  const apiKeyEl   = document.getElementById('apiKey');
+  const apiKeyWrap = document.getElementById('apiKeyWrapper');
+  const hintEl     = document.getElementById('aiKeyHint');
+
+  if (apiKeyWrap) apiKeyWrap.style.display = noKey ? 'none' : '';
+  if (apiKeyEl) {
+    apiKeyEl.placeholder = AI_KEY_PLACEHOLDERS[provider] ?? 'API key...';
+    apiKeyEl.disabled    = noKey;
+    if (noKey) apiKeyEl.value = '';
+  }
+  if (hintEl) {
+    hintEl.innerHTML = AI_KEY_HINTS[provider] ?? AI_KEY_HINTS.default;
+  }
 }
 
 /**
@@ -174,6 +187,40 @@ function _renderSetup(setup = []) {
 function _renderContribute(contribute = []) {
   const items = contribute.map(c => `<li>${c}</li>`).join('');
   document.getElementById('content-contribute').innerHTML = `<ul>${items}</ul>`;
+}
+
+/* ------------------------------------------------------------
+   Per-section copy
+   ------------------------------------------------------------ */
+
+/**
+ * Copy a single section's content as plain text to the clipboard.
+ * @param {'summary'|'stack'|'structure'|'setup'|'contribute'} sectionId
+ */
+export function copySectionContent(sectionId) {
+  if (!lastResult) return;
+  const { parsed } = lastResult;
+
+  let text = '';
+  switch (sectionId) {
+    case 'summary':
+      text = parsed.summary ?? ''; break;
+    case 'stack':
+      text = (parsed.stack ?? []).join(', '); break;
+    case 'structure':
+      text = (parsed.structure ?? []).map(s => `${s.path} — ${s.description}`).join('\n'); break;
+    case 'setup':
+      text = (parsed.setup ?? []).map((s, i) => `${i + 1}. ${s}`).join('\n'); break;
+    case 'contribute':
+      text = (parsed.contribute ?? []).map(c => `• ${c}`).join('\n'); break;
+  }
+
+  const btnId = `btn-copy-${sectionId}`;
+  navigator.clipboard.writeText(text).then(() => {
+    _flashButton(btnId, '✓', 'success', 2000);
+  }).catch(() => {
+    _showToast('📋 Could not access clipboard — try selecting the text manually.', 3000);
+  });
 }
 
 /* ------------------------------------------------------------

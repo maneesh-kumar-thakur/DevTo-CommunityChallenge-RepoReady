@@ -55,9 +55,11 @@
       <button class="provider-tab gemini"  onclick="selectAIProvider('gemini', this)">Gemini (Google)</button>
       <button class="provider-tab mistral" onclick="selectAIProvider('mistral', this)">Mistral AI</button>
       <button class="provider-tab xai"     onclick="selectAIProvider('xai', this)">xAI Grok</button>
+      <button class="provider-tab groq"    onclick="selectAIProvider('groq', this)">Groq <span class="free-badge">FREE</span></button>
+      <button class="provider-tab ollama"  onclick="selectAIProvider('ollama', this)">Ollama <span class="free-badge">LOCAL</span></button>
     </div>
 
-    <div class="input-row full">
+    <div class="input-row full" id="apiKeyWrapper">
       <input
         type="password"
         id="apiKey"
@@ -75,7 +77,7 @@
       </select>
     </div>
 
-    <p class="hint">
+    <p class="hint" id="aiKeyHint">
       🔒 Your key stays in this browser tab and is never stored or sent anywhere
       except the AI provider's API.
     </p>
@@ -175,6 +177,7 @@
       <div class="section-label">
         <div class="icon" aria-hidden="true">💡</div>
         What This Project Does
+        <button class="btn-copy-section" id="btn-copy-summary" onclick="copySectionContent('summary')" title="Copy to clipboard">📋</button>
       </div>
       <div class="section-content" id="content-summary"></div>
     </section>
@@ -184,6 +187,7 @@
       <div class="section-label">
         <div class="icon" aria-hidden="true">🧩</div>
         Tech Stack
+        <button class="btn-copy-section" id="btn-copy-stack" onclick="copySectionContent('stack')" title="Copy to clipboard">📋</button>
       </div>
       <div class="section-content" id="content-stack"></div>
     </section>
@@ -193,6 +197,7 @@
       <div class="section-label">
         <div class="icon" aria-hidden="true">🗂️</div>
         Folder Structure Explained
+        <button class="btn-copy-section" id="btn-copy-structure" onclick="copySectionContent('structure')" title="Copy to clipboard">📋</button>
       </div>
       <div class="section-content" id="content-structure"></div>
     </section>
@@ -202,6 +207,7 @@
       <div class="section-label">
         <div class="icon" aria-hidden="true">🚀</div>
         How To Get Started
+        <button class="btn-copy-section" id="btn-copy-setup" onclick="copySectionContent('setup')" title="Copy to clipboard">📋</button>
       </div>
       <div class="section-content" id="content-setup"></div>
     </section>
@@ -211,6 +217,7 @@
       <div class="section-label">
         <div class="icon" aria-hidden="true">🏁</div>
         Where To Start Contributing
+        <button class="btn-copy-section" id="btn-copy-contribute" onclick="copySectionContent('contribute')" title="Copy to clipboard">📋</button>
       </div>
       <div class="section-content" id="content-contribute"></div>
     </section>
