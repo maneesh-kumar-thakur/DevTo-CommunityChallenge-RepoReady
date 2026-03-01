@@ -40,7 +40,7 @@ export function parseRepoUrl(url) {
   }
 
   // Bitbucket: bitbucket.org/owner/repo
-  match = url.match(/bitbucket\.org\/([^/]+)\/([^/?\s#]+)/);
+  match = /bitbucket\.org\/([^/]+)\/([^/?\s#]+)/.exec(url);
   if (match) {
     return { platform: 'bitbucket', owner: match[1], repo: match[2].replace(/\.git$/, '') };
   }
