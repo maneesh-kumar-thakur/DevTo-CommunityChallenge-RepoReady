@@ -1,6 +1,5 @@
 # ── Sensitive / local config ──────────────────────────────────
 confidential/
-
 # ── OS files ──────────────────────────────────────────────────
 .DS_Store
 Thumbs.db

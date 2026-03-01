@@ -2,6 +2,7 @@
 
 > **Instant AI-powered onboarding guides for any GitHub, GitLab, or Bitbucket repository.**
 
+[![Live Demo](https://img.shields.io/badge/demo-live%20on%20GitHub%20Pages-blue?style=flat-square)](https://maneesh-relanto.github.io/DevTo-CommunityChallenge-RepoReady/)
 [![DEV Weekend Challenge](https://img.shields.io/badge/DEV-Weekend%20Challenge%202026-1a7f37?style=flat-square)](https://dev.to/challenges/weekend-2026-02-28)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue?style=flat-square)](LICENSE)
 [![No dependencies](https://img.shields.io/badge/dependencies-none-green?style=flat-square)]()
@@ -200,8 +201,8 @@ User Input (Repo URL + AI API Key)
 ### Option 1: Open locally (simplest)
 
 ```bash
-git clone https://github.com/Maneesh-Relanto/repoready
-cd repoready
+git clone https://github.com/Maneesh-Relanto/DevTo-CommunityChallenge-RepoReady
+cd DevTo-CommunityChallenge-RepoReady
 ```
 
 Because the project uses ES modules (`<script type="module">`), you need a local HTTP server — browsers block ES module imports over `file://`:
@@ -228,13 +229,13 @@ vercel --prod
 
 Drag and drop the project folder into https://app.netlify.com/drop — done in 30 seconds.
 
-### Option 4: GitHub Pages
+### Option 4: GitHub Pages ✅ (already live)
 
-```bash
-git clone https://github.com/Maneesh-Relanto/repoready
-cd repoready
-# Enable Pages: repo Settings → Pages → main branch → / (root)
+This repo is already deployed at:
 ```
+https://maneesh-relanto.github.io/DevTo-CommunityChallenge-RepoReady/
+```
+To self-host your own fork: repo Settings → Pages → Branch: `master` → folder: `/ (root)` → Save.
 
 ---
 
@@ -243,7 +244,7 @@ cd repoready
 After analyzing a repo, click **🔗 Copy Share Link**. This copies a URL like:
 
 ```
-https://maneesh-relanto.github.io/repoready/?repo=https://github.com/facebook/react
+https://maneesh-relanto.github.io/DevTo-CommunityChallenge-RepoReady/?repo=https://github.com/facebook/react
 ```
 
 Anyone opening that link gets the repo pre-filled. They just add their own API key and click Analyze. **API keys are never included in the URL** for security.
