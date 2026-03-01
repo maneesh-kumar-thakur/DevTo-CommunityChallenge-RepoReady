@@ -83,29 +83,29 @@
 [data-theme="light"] .tag.accent {
   background:   rgba(0, 107, 60, 0.08);
   border-color: rgba(0, 107, 60, 0.25);
-  color: #006b3c;
+  color: #005c33;
 }
 [data-theme="light"] .step-num {
   background:   rgba(0, 107, 60, 0.08);
   border-color: rgba(0, 107, 60, 0.2);
-  color: #006b3c;
+  color: #005c33;
 }
 [data-theme="light"] .detected-platform {
   background:   rgba(0, 107, 60, 0.08);
   border-color: rgba(0, 107, 60, 0.2);
-  color: #006b3c;
+  color: #005c33;
 }
 [data-theme="light"] .sidebar-item.active {
   background:   rgba(0, 107, 60, 0.07);
   border-color: rgba(0, 107, 60, 0.25);
 }
 [data-theme="light"] .sidebar-item.active .sidebar-item-repo {
-  color: #006b3c;
+  color: #005c33;
 }
 [data-theme="light"] .btn-new-analysis {
   background:   rgba(0, 107, 60, 0.07);
   border-color: rgba(0, 107, 60, 0.2);
-  color: #006b3c;
+  color: #005c33;
 }
 [data-theme="light"] .btn-new-analysis:hover {
   background:   rgba(0, 107, 60, 0.14);
@@ -119,7 +119,7 @@
 [data-theme="light"] .btn-export {
   background:   rgba(0, 107, 60, 0.06);
   border-color: rgba(0, 107, 60, 0.25);
-  color: #006b3c;
+  color: #005c33;
 }
 [data-theme="light"] .btn-export:hover {
   background:   rgba(0, 107, 60, 0.13);
@@ -132,7 +132,7 @@
 [data-theme="light"] .btn-share {
   background:   rgba(109, 40, 217, 0.06);
   border-color: rgba(109, 40, 217, 0.25);
-  color: #5b21b6;
+  color: #4c1d95;
 }
 [data-theme="light"] .btn-share:hover {
   background:   rgba(109, 40, 217, 0.12);
@@ -141,14 +141,14 @@
 }
 [data-theme="light"] .btn-share.success {
   background:   rgba(109, 40, 217, 0.14);
-  color: #5b21b6;
+  color: #4c1d95;
 }
 [data-theme="light"] .btn-copy-section:hover {
   border-color: var(--color-border);
   color: #1a1a2e;
 }
 [data-theme="light"] .btn-copy-section.success {
-  color: #006b3c;
+  color: #005c33;
   border-color: rgba(0, 107, 60, 0.3);
 }
 
@@ -157,7 +157,7 @@
 [data-theme="light"] .provider-tab.active {
   background:   rgba(0, 107, 60, 0.08);
   border-color: var(--color-accent);
-  color: #006b3c;
+  color: #005c33;
 }
 [data-theme="light"] .provider-tab:hover {
   color: #1a1a2e;
@@ -175,7 +175,7 @@
 [data-theme="light"] .provider-tab.bitbucket.active {
   background: rgba(0, 60, 180, 0.08);
   border-color: #0040b0;
-  color: #1d40af;
+  color: #1e3a8a;
 }
 [data-theme="light"] .provider-tab.mistral.active {
   color: #9a4200;
@@ -194,7 +194,7 @@
 [data-theme="light"] .free-badge {
   background:   rgba(0, 107, 60, 0.08);
   border-color: rgba(0, 107, 60, 0.2);
-  color: #006b3c;
+  color: #005c33;
 }
 
 /* ── Error banner in light ───────────────────────────────── */
@@ -913,7 +913,7 @@ select option {
    11a. Cache Notice
    ------------------------------------------------------------ */
 #cacheNotice {
-  display: none;
+  display: none;       /* block set by JS when a cached result is found */
   flex-direction: column;
   gap: 0;
   background: var(--color-surface);

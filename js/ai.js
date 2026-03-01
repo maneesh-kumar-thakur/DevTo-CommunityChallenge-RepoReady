@@ -310,7 +310,7 @@ export async function callAI(provider, prompt, apiKey, model) {
  * @returns {object}
  */
 export function parseAIResponse(text) {
-  const match = text.match(/\{[\s\S]*\}/);
+  const match = /\{[\s\S]*\}/.exec(text);
   if (!match) throw new Error('AI returned an unexpected format. Please try again.');
   return JSON.parse(match[0]);
 }

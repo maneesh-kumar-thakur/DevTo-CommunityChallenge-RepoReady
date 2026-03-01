@@ -40,12 +40,12 @@ let currentAIProvider = 'claude';
    Provider selection (called from HTML onclick)
    ------------------------------------------------------------ */
 
-window.selectAIProvider = (provider, el) => {
+globalThis.selectAIProvider = (provider, el) => {
   currentAIProvider = provider;
   selectAIProvider(provider, el);
 };
 
-window.selectGitProvider = (provider, el) => {
+globalThis.selectGitProvider = (provider, el) => {
   selectGitProvider(provider, el);
 };
 
@@ -53,18 +53,18 @@ window.selectGitProvider = (provider, el) => {
    Action handlers (called from HTML onclick)
    ------------------------------------------------------------ */
 
-window.analyzeRepo           = analyzeRepo;
-window.rerunAnalysis         = () => analyzeRepo(true);
-window.hideCacheNotice       = hideCacheNotice;
-window.exportMarkdown        = exportMarkdown;
-window.copyShareLink         = copyShareLink;
-window.clearHistory          = clearHistory;
-window.autoSelectGitProvider = autoSelectGitProvider;
-window.copySectionContent    = copySectionContent;
-window.loadFromHistory       = loadFromHistory;
-window.toggleTheme           = toggleTheme;
-window.toggleSidebar         = toggleSidebar;
-window.newAnalysis           = newAnalysis;
+globalThis.analyzeRepo           = analyzeRepo;
+globalThis.rerunAnalysis         = () => analyzeRepo(true);
+globalThis.hideCacheNotice       = hideCacheNotice;
+globalThis.exportMarkdown        = exportMarkdown;
+globalThis.copyShareLink         = copyShareLink;
+globalThis.clearHistory          = clearHistory;
+globalThis.autoSelectGitProvider = autoSelectGitProvider;
+globalThis.copySectionContent    = copySectionContent;
+globalThis.loadFromHistory       = loadFromHistory;
+globalThis.toggleTheme           = toggleTheme;
+globalThis.toggleSidebar         = toggleSidebar;
+globalThis.newAnalysis           = newAnalysis;
 
 /* ------------------------------------------------------------
    Theme, Sidebar & Navigation helpers
@@ -72,8 +72,8 @@ window.newAnalysis           = newAnalysis;
 
 function toggleTheme() {
   const html = document.documentElement;
-  const next = html.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
-  html.setAttribute('data-theme', next);
+  const next = html.dataset.theme === 'light' ? 'dark' : 'light';
+  html.dataset.theme = next;
   localStorage.setItem('rr_theme', next);
   const btn = document.getElementById('themeToggle');
   if (btn) btn.textContent = next === 'light' ? '☀️' : '🌙';
@@ -96,8 +96,8 @@ function newAnalysis() {
   renderHistory();
   // Close mobile sidebar if open
   const sidebar = document.getElementById('sidebar');
-  if (sidebar && sidebar.classList.contains('open')) toggleSidebar();
-  window.scrollTo({ top: 0, behavior: 'smooth' });
+  if (sidebar?.classList.contains('open')) toggleSidebar();
+  globalThis.scrollTo({ top: 0, behavior: 'smooth' });
   document.querySelector('.main-area')?.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
@@ -165,7 +165,7 @@ async function analyzeRepo(forceRefresh = false) {
 document.addEventListener('DOMContentLoaded', () => {
   // Restore saved theme preference (prevent FOUC)
   const savedTheme = localStorage.getItem('rr_theme') || 'dark';
-  document.documentElement.setAttribute('data-theme', savedTheme);
+  document.documentElement.dataset.theme = savedTheme;
   const themeBtn = document.getElementById('themeToggle');
   if (themeBtn) themeBtn.textContent = savedTheme === 'light' ? '☀️' : '🌙';
 

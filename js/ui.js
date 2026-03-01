@@ -137,7 +137,10 @@ export function hideError() {
 export function renderResults(owner, repo, url, parsed) {
   lastResult = { owner, repo, url, parsed };
 
-  const platform = url.includes('gitlab') ? 'gitlab' : url.includes('bitbucket') ? 'bitbucket' : 'github';
+  let platform;
+  if (url.includes('gitlab'))          platform = 'gitlab';
+  else if (url.includes('bitbucket'))  platform = 'bitbucket';
+  else                                 platform = 'github';
   document.querySelector('.repo-icon').textContent     = PLATFORM_ICONS[platform] ?? '📦';
   document.getElementById('resultRepoName').textContent = `${owner}/${repo}`;
   document.getElementById('resultRepoUrl').textContent  = url;
@@ -211,12 +214,14 @@ function _renderHeroCard(parsed) {
     ? `<a href="${demo_url}" class="hero-pill demo-pill" target="_blank" rel="noopener noreferrer">🌐 Live Demo ↗</a>`
     : '';
 
+  const prereqTags = prerequisites.map(p => `<span class="prereq-tag">${p}</span>`).join('');
   const prereqHtml = prerequisites.length
-    ? `<div class="prereq-row"><span class="prereq-label">Prereqs</span>${prerequisites.map(p => `<span class="prereq-tag">${p}</span>`).join('')}</div>`
+    ? `<div class="prereq-row"><span class="prereq-label">Prereqs</span>${prereqTags}</div>`
     : '';
 
+  const gotchasItems = gotchas.map(g => `<li>${g}</li>`).join('');
   const gotchasHtml = gotchas.length
-    ? `<div class="gotchas-section"><span class="gotchas-label">⚠ Watch out</span><ul class="gotchas-list">${gotchas.map(g => `<li>${g}</li>`).join('')}</ul></div>`
+    ? `<div class="gotchas-section"><span class="gotchas-label">⚠ Watch out</span><ul class="gotchas-list">${gotchasItems}</ul></div>`
     : '';
 
   card.innerHTML = `
@@ -286,7 +291,8 @@ export function exportMarkdown() {
     ...(parsed.complexity?.level ? [
       '## 📊 Quick Snapshot',
       '',
-      `**Complexity:** ${parsed.complexity.level}${parsed.complexity.reason ? ` — ${parsed.complexity.reason}` : ''}`,
+      `**Complexity:** ${parsed.complexity.level}${parsed.complexity.reason ? ' — ' + parsed.complexity.reason : ''}`,
+
       ...(parsed.onboarding_time ? [`**Onboarding time:** ${parsed.onboarding_time}`] : []),
       ...(parsed.prerequisites?.length ? [`**Prerequisites:** ${parsed.prerequisites.join(', ')}`] : []),
       ...(parsed.demo_url ? [`**Live demo:** ${parsed.demo_url}`] : []),
@@ -336,7 +342,7 @@ export function exportMarkdown() {
 export function copyShareLink() {
   if (!lastResult) return;
 
-  const shareUrl = `${window.location.origin}${window.location.pathname}?repo=${encodeURIComponent(lastResult.url)}`;
+  const shareUrl = `${globalThis.location.origin}${globalThis.location.pathname}?repo=${encodeURIComponent(lastResult.url)}`;
 
   navigator.clipboard.writeText(shareUrl).then(() => {
     _showToast(shareUrl);
@@ -353,7 +359,7 @@ export function copyShareLink() {
  * and show a hint to the user.
  */
 export function applySharedLinkIfPresent() {
-  const params    = new URLSearchParams(window.location.search);
+  const params    = new URLSearchParams(globalThis.location.search);
   const repoParam = params.get('repo');
   if (!repoParam) return;
 
@@ -562,7 +568,7 @@ export function loadFromHistory(encodedUrl) {
   const history = _getHistory();
   const entry   = history.find(h => h.url === url);
 
-  if (entry && entry.parsed) {
+  if (entry?.parsed) {
     renderResults(entry.owner, entry.repo, url, entry.parsed);
     renderHistory(url);
   }
@@ -573,7 +579,7 @@ export function loadFromHistory(encodedUrl) {
 
   // Close mobile sidebar after selection
   const sidebar = document.getElementById('sidebar');
-  if (sidebar && sidebar.classList.contains('open')) {
+  if (sidebar?.classList.contains('open')) {
     const overlay = document.getElementById('sidebarOverlay');
     sidebar.classList.remove('open');
     if (overlay) overlay.classList.remove('open');
